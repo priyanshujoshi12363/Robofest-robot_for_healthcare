@@ -1,0 +1,65 @@
+# open_and_check.FCMacro
+# Opens the patched RobofestHealthcareBot and prints a full legality report.
+# Run: FreeCAD -> View -> Panels -> Python console, then paste:
+#      exec(open(r"D:\robo_fest\01_cad_design\macros\open_and_check.FCMacro").read())
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import os
+
+PATH = r"D:\robo_fest\01_cad_design\RobofestHealthcareBot_fixed.FCStd"
+LIMIT = 300.0  # mm, Robofest bounding cube
+
+doc = App.openDocument(PATH)
+App.setActiveDocument(doc.Name)
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.SendMsgToActiveView("ViewFit")
+
+solids = [o for o in doc.Objects if hasattr(o, "Shape") and not o.Shape.isNull()]
+
+xs = [o.Shape.BoundBox for o in solids]
+xmin = min(b.XMin for b in xs); xmax = max(b.XMax for b in xs)
+ymin = min(b.YMin for b in xs); ymax = max(b.YMax for b in xs)
+zmin = min(b.ZMin for b in xs); zmax = max(b.ZMax for b in xs)
+
+print("=" * 62)
+print("  %s" % os.path.basename(PATH))
+print("  objects with geometry: %d" % len(solids))
+print("=" * 62)
+for axis, lo, hi in (("X (width) ", xmin, xmax),
+                     ("Y (length)", ymin, ymax),
+                     ("Z (height)", zmin, zmax)):
+    size = hi - lo
+    print("  %s  %8.2f .. %8.2f   size %7.2f mm  margin %6.2f mm   %s"
+          % (axis, lo, hi, size, LIMIT - size, "OK" if size <= LIMIT else "*** OVER ***"))
+
+# --- front-face symmetry about the body centreline -------------------------
+cx = (xmin + xmax) / 2.0
+print("\n  centreline X = %.2f" % cx)
+print("  %-20s %-22s %s" % ("object", "X range", "X centre"))
+for name in ("MedicalCross", "LEDBar", "StorageBezel", "DownCamera2",
+             "CameraBody", "LidarBase", "USHousingL", "USHousingR"):
+    o = doc.getObject(name)
+    if o is None:
+        o = next((k for k in doc.Objects if k.Label == name), None)
+    if o is None:
+        continue
+    b = o.Shape.BoundBox
+    c = (b.XMin + b.XMax) / 2.0
+    tag = "centred" if abs(c - cx) < 0.01 else "offset %+.1f" % (c - cx)
+    print("  %-20s [%7.1f,%7.1f]   %8.2f  %s" % (o.Label, b.XMin, b.XMax, c, tag))
+
+# --- wheels ----------------------------------------------------------------
+try:
+    f = doc.getObject("Wheel_WFL").Shape.BoundBox
+    r = doc.getObject("Wheel_WRL").Shape.BoundBox
+    print("\n  tyre gap        %.1f mm" % (r.YMin - f.YMax))
+    print("  wheelbase       %.0f mm" % (r.Center.y - f.Center.y))
+    print("  wheel diameter  %.0f mm" % (f.ZMax - f.ZMin))
+    ground = min(o.Shape.BoundBox.ZMin for o in solids
+                 if not o.Label.startswith("Wheel"))
+    print("  ground clearance %.0f mm" % ground)
+except Exception as e:
+    print("  wheel check skipped:", e)
+
+print("=" * 62)

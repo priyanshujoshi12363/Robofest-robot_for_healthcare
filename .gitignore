@@ -1,0 +1,16 @@
+# FreeCAD autosaves / recovery files
+*.FCBak
+*.FCStd1
+*.FCStd#
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Claude Code local settings — machine-specific absolute paths
+.claude/settings.local.json
+
+# OS cruft
+Thumbs.db
+Desktop.ini
+.DS_Store

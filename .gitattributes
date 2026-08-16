@@ -1,0 +1,17 @@
+# CAD files: never touch line endings or try to diff/merge them
+*.FCStd  binary
+*.FCBak  binary
+*.step   -text
+*.stp    -text
+
+# Assets
+*.png    binary
+*.jpg    binary
+*.jpeg   binary
+*.pdf    binary
+
+# Text
+*.md     text
+*.py     text
+*.txt    text
+*.FCMacro text

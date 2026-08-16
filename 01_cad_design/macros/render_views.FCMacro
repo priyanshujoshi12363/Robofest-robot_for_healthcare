@@ -1,0 +1,70 @@
+# render_views.FCMacro
+# Opens the current model in the FreeCAD GUI, saves orthographic + isometric
+# PNGs, prints a bounding-box report, and LEAVES THE GUI OPEN.
+#
+# Launch:  E:\free\bin\freecad.exe "D:\robo_fest\01_cad_design\macros\render_views.FCMacro"
+
+import os
+import FreeCAD as App
+import FreeCADGui as Gui
+from PySide import QtCore
+
+DOC_PATH = r"D:\robo_fest\01_cad_design\RobofestHealthcareBot_fixed.FCStd"
+OUT_DIR = r"D:\robo_fest\02_images\cad_views"
+W, H = 1400, 1400
+LIMIT = 300.0  # mm — Robofest static bounding cube
+
+VIEWS = [
+    ("iso",    "viewAxonometric"),
+    ("front",  "viewFront"),
+    ("rear",   "viewRear"),
+    ("left",   "viewLeft"),
+    ("right",  "viewRight"),
+    ("top",    "viewTop"),
+    ("bottom", "viewBottom"),
+]
+
+
+def report(doc):
+    solids = [o for o in doc.Objects
+              if hasattr(o, "Shape") and o.Shape and not o.Shape.isNull()]
+    bbs = [o.Shape.BoundBox for o in solids]
+    lo = (min(b.XMin for b in bbs), min(b.YMin for b in bbs), min(b.ZMin for b in bbs))
+    hi = (max(b.XMax for b in bbs), max(b.YMax for b in bbs), max(b.ZMax for b in bbs))
+    print("=" * 64)
+    print("  %s  (%d solids)" % (os.path.basename(DOC_PATH), len(solids)))
+    print("=" * 64)
+    for i, axis in enumerate(("X (width) ", "Y (length)", "Z (height)")):
+        size = hi[i] - lo[i]
+        print("  %s %8.2f .. %8.2f   size %7.2f   margin %6.2f   %s"
+              % (axis, lo[i], hi[i], size, LIMIT - size,
+                 "OK" if size <= LIMIT else "*** OVER ***"))
+    print("=" * 64)
+
+
+def run():
+    if not os.path.isdir(OUT_DIR):
+        os.makedirs(OUT_DIR)
+
+    doc = App.openDocument(DOC_PATH)
+    App.setActiveDocument(doc.Name)
+    doc.recompute()
+    report(doc)
+
+    view = Gui.activeDocument().activeView()
+    view.setAnimationEnabled(False)
+    for name, cmd in VIEWS:
+        getattr(view, cmd)()
+        Gui.SendMsgToActiveView("ViewFit")
+        Gui.updateGui()
+        path = os.path.join(OUT_DIR, "current_%s.png" % name)
+        view.saveImage(path, W, H, "White")
+        print("saved %s" % path)
+
+    view.viewAxonometric()
+    Gui.SendMsgToActiveView("ViewFit")
+    print("done — GUI left open")
+
+
+# Defer until the Qt event loop and 3D view exist.
+QtCore.QTimer.singleShot(2500, run)
