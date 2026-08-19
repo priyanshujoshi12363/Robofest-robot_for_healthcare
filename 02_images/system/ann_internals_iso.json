@@ -1,0 +1,109 @@
+{
+ "image": "ann_internals_iso.png",
+ "w": 3240,
+ "h": 1620,
+ "anchors": {
+  "1": {
+   "x": 0.39383,
+   "y": 0.52469,
+   "name": "Raspberry Pi 5 8GB",
+   "label": "RaspberryPi5"
+  },
+  "2": {
+   "x": 0.47037,
+   "y": 0.58148,
+   "name": "ESP32-P4 DevKit",
+   "label": "ESP32P4_DevKit"
+  },
+  "3": {
+   "x": 0.50062,
+   "y": 0.26543,
+   "name": "360 deg LiDAR",
+   "label": "LidarBody"
+  },
+  "8": {
+   "x": 0.48395,
+   "y": 0.50617,
+   "name": "IMU 9-DOF",
+   "label": "IMU_9DOF"
+  },
+  "11": {
+   "x": 0.45494,
+   "y": 0.44074,
+   "name": "4-mic array",
+   "label": "MicArray_4ch"
+  },
+  "12": {
+   "x": 0.51235,
+   "y": 0.49012,
+   "name": "Speaker",
+   "label": "Speaker_40mm"
+  },
+  "13": {
+   "x": 0.55864,
+   "y": 0.54321,
+   "name": "Audio amplifier",
+   "label": "AudioAmp"
+  },
+  "20": {
+   "x": 0.46914,
+   "y": 0.49877,
+   "name": "Motor driver x2",
+   "label": "MotorDriver_Front"
+  },
+  "23": {
+   "x": 0.53395,
+   "y": 0.59877,
+   "name": "4S Li-ion pack",
+   "label": "BatteryPack_4S"
+  },
+  "24": {
+   "x": 0.50062,
+   "y": 0.54815,
+   "name": "BMS 4S",
+   "label": "BMS_4S_20A"
+  },
+  "25": {
+   "x": 0.51111,
+   "y": 0.45926,
+   "name": "Buck 5.1V - Pi",
+   "label": "Buck_5V1_Pi"
+  },
+  "26": {
+   "x": 0.5858,
+   "y": 0.49877,
+   "name": "Buck 6V - servo",
+   "label": "Buck_6V_Servo"
+  },
+  "28": {
+   "x": 0.52778,
+   "y": 0.52963,
+   "name": "Power dist board",
+   "label": "PowerDistBoard"
+  },
+  "29": {
+   "x": 0.46296,
+   "y": 0.41111,
+   "name": "Main fuse",
+   "label": "MainFuse_Holder"
+  },
+  "33": {
+   "x": 0.55,
+   "y": 0.42963,
+   "name": "Current sensor",
+   "label": "CurrentSensor_INA219"
+  },
+  "37": {
+   "x": 0.51543,
+   "y": 0.28765,
+   "name": "Cooling fan x2",
+   "label": "CoolingFan_L"
+  },
+  "42": {
+   "x": 0.51111,
+   "y": 0.55679,
+   "name": "Powered USB hub",
+   "label": "USBHub_Powered"
+  }
+ }
+}

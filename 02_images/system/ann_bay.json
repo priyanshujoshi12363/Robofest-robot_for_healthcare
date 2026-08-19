@@ -1,0 +1,43 @@
+{
+ "image": "ann_bay.png",
+ "w": 3240,
+ "h": 1620,
+ "anchors": {
+  "5": {
+   "x": 0.44753,
+   "y": 0.53333,
+   "name": "Bay camera",
+   "label": "BayCamera"
+  },
+  "14": {
+   "x": 0.46975,
+   "y": 0.65802,
+   "name": "Load cell",
+   "label": "LoadCell_Bar"
+  },
+  "15": {
+   "x": 0.5321,
+   "y": 0.67531,
+   "name": "HX711 ADC",
+   "label": "HX711_ADC"
+  },
+  "16": {
+   "x": 0.54198,
+   "y": 0.53333,
+   "name": "Door limit switch",
+   "label": "DoorSwitch_Limit"
+  },
+  "17": {
+   "x": 0.53025,
+   "y": 0.60123,
+   "name": "Door lock servo",
+   "label": "DoorLock_Servo"
+  },
+  "18": {
+   "x": 0.47099,
+   "y": 0.50617,
+   "name": "Bay LED strips",
+   "label": "BayLight"
+  }
+ }
+}

@@ -14,3 +14,6 @@ __pycache__/
 Thumbs.db
 Desktop.ini
 .DS_Store
+
+# Submission paperwork — contains names, contact details and bank details
+03_docs/*.docx

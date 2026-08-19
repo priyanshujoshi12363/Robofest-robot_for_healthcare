@@ -23,7 +23,7 @@ import FreeCAD as App
 import FreeCADGui as Gui
 from PySide import QtCore
 
-DOC_PATH = r"D:\robo_fest\01_cad_design\RobofestHealthcareBot_fixed.FCStd"
+DOC_PATH = r"D:\robo_fest\01_cad_design\RobofestHealthcareBot_v6.FCStd"
 SHOT_DIR = r"D:\robo_fest\02_images\cad_views"
 BRIDGE_DIR = (r"C:\Users\Asus\AppData\Local\Temp\claude\D--robo-fest"
               r"\d6a0c4e0-6b85-40a4-b03f-9e511f00b1fd\scratchpad\fc_bridge")

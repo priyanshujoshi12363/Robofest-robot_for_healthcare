@@ -1,0 +1,49 @@
+{
+ "image": "ann_external.png",
+ "w": 3240,
+ "h": 1620,
+ "anchors": {
+  "3": {
+   "x": 0.50247,
+   "y": 0.24691,
+   "name": "360 deg LiDAR",
+   "label": "LidarBody"
+  },
+  "4": {
+   "x": 0.43827,
+   "y": 0.44444,
+   "name": "Front camera",
+   "label": "CamBarrel"
+  },
+  "6": {
+   "x": 0.37222,
+   "y": 0.6679,
+   "name": "Downward camera",
+   "label": "DownSensorL"
+  },
+  "7": {
+   "x": 0.37716,
+   "y": 0.66914,
+   "name": "Ultrasonic x4",
+   "label": "Ultrasonic_FL"
+  },
+  "9": {
+   "x": 0.40247,
+   "y": 0.66173,
+   "name": "Wheel encoder x4",
+   "label": "Encoder_FL"
+  },
+  "10": {
+   "x": 0.44444,
+   "y": 0.6963,
+   "name": "IR line array",
+   "label": "IRArray_Line"
+  },
+  "36": {
+   "x": 0.36358,
+   "y": 0.49506,
+   "name": "Status LED strip",
+   "label": "LEDStripL"
+  }
+ }
+}
