@@ -46,8 +46,21 @@ now ground the robot out.
 **3. Wheel arches had to be cut.** The wheels were intersecting `BodyShell` and
 `ChassisBand`. Checking properly showed **this clash pre-dated the mecanum
 change** — the old Ø120 wheels overlapped the chassis band by about 10 mm and it
-had never been caught, because no wheel-clash check existed until now. Four
-arches are now cut into both parts with 3 mm radial clearance.
+had never been caught, because no wheel-clash check existed until now.
+
+The first cut used a plain box at 3 mm clearance, which removed the clash but
+left the tyre looking welded to the bodyside. The arches were re-cut as proper
+wheel wells: a cylinder on the axle line opened downward by a box, giving
+**10 mm radial clearance over the tyre and 10 mm of inboard daylight**. Measured
+result:
+
+| Gap | FL | FR | RL | RR |
+|---|---|---|---|---|
+| Tyre to bodywork | 10.7 | 10.7 | 10.2 | 10.2 |
+| Tyre to chassis band | 10.3 | 10.3 | 9.3 | 9.3 |
+
+The motor bracket is now visible inside each well, which is what you would
+expect to see on a real vehicle.
 
 **4. Wheelbase widened 150 → 190 mm.** A mecanum drive wants a roughly square
 footprint so that translation and rotation authority are balanced. At the new
