@@ -98,3 +98,48 @@ invalid shapes, no wheel clashes.
 - The suspension shocks are still fitted. Mecanum wheels are usually rigidly
   mounted, because suspension travel changes the roller contact geometry. Worth
   deciding whether to keep them.
+
+---
+
+## Sensor selection fitted (same revision)
+
+Generic placeholders replaced with the parts actually chosen, at real
+datasheet dimensions.
+
+| Part | Modelled as | Notes |
+|---|---|---|
+| **RPLIDAR A1M8** | 70 × 98.5 mm rounded base + Ø70 rotating head, 55 mm tall | Long axis fore-aft. Motor pod and cable connector modelled. Scan plane now **Z 237 mm** above ground. |
+| **Pi Camera Module 3** | 25 × 24 mm PCB, lens stack 8 mm, CSI-2 FPC tail | Sits behind the front fascia, lens centre **Z 151.4 mm**. |
+| **USB webcam** | 30 × 26 × 18 mm body, Ø14 lens facing down | Hung under the bay ceiling, looking down over the payload. |
+| **HC-SR04 × 8** | 45 × 20 × 15 mm board, two Ø16 transducers | **Two per face, all four sides**, on the chassis band at Z 30–45. |
+
+**The downward sensor pods are gone.** They were deleted as requested.
+
+**Why eight rather than four.** With a mecanum drive the robot can strafe in any
+direction, so a fore-and-aft-only ranging ring leaves it blind exactly where it
+is about to move. Two per face on all four sides covers every direction of
+travel. The eight cables were routed individually to the ESP32-P4 through the
+wall and over-bay corridors, none of them entering the sealed bay.
+
+The IR line array was narrowed to X[128,172] so it clears the new front
+ultrasonic pair.
+
+### Envelope after the sensor change
+
+| Axis | Size | Margin to 300 |
+|---|---|---|
+| Width | 240.0 | 60.0 |
+| Length | 268.0 | 32.0 |
+| Height | **252.7** | 47.3 |
+
+Height rose 11 mm because the A1 is a taller unit than the placeholder puck.
+The scan plane is verified clear over the full 360°.
+
+216 solids, 44 cable runs, zero invalid shapes.
+
+### One thing to check before ordering
+
+An RPLIDAR A1 needs a clear optical path all the way round at **Z 237 mm**.
+Nothing on the robot intrudes — but the unit is 98.5 mm long against a 200 mm
+wide body, so it dominates the roof. If the mic array or any future antenna has
+to go up there, it must stay below Z 232 or it will clip the scan.
