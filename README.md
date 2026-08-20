@@ -3,7 +3,7 @@
 Project files for the Robofest Gujarat entry: an autonomous medicine-delivery robot
 ("MEDIBOT X1") that must fit inside a **300 × 300 × 300 mm** cube.
 
-Current CAD model: **282 × 271 × 272 mm** — legal on all three axes, with 102 components fitted inside.
+Current CAD model: **240 × 267 × 242 mm** — legal on all three axes, 102 components fitted inside, 60 mm mecanum drive.
 
 ---
 
@@ -20,8 +20,9 @@ robo_fest/
 
 | File | What it is |
 |---|---|
-| `RobofestHealthcareBot_v6.FCStd`    | **The model.** Open this one in FreeCAD. 152 solids, fully fitted internals. |
-| `RobofestHealthcareBot_v6.step`     | AP214 assembly export — 152 named, individually coloured solids. |
+| `RobofestHealthcareBot_v7.FCStd`    | **The model.** Open this one in FreeCAD. 204 solids, mecanum drive, routed harness. |
+| `RobofestHealthcareBot_v7.step`     | AP214 assembly export — 204 named, individually coloured solids. |
+| `RobofestHealthcareBot_v6.FCStd`    | Previous revision — Ø120 all-terrain wheels. |
 | `RobofestHealthcareBot_v5.FCStd`    | Previous revision — correct shell, empty inside. |
 | `RobofestHealthcareBot_v5.step`     | Its STEP export. |
 | `macros/fc_bridge.py`               | Opens the model in the FreeCAD GUI and starts a command bridge, so the session can be driven live from outside. |
@@ -94,6 +95,7 @@ E:\free\bin\freecad.exe "D:\robo_fest\01_cad_design\macros\fc_bridge.py"
 | `PATCH_NOTES_v4.md`   | Rebuild to the revised concept sheets — and the broken-geometry blocker that had made a real medicine bay impossible in every earlier revision. |
 | `PATCH_NOTES_v5.md`   | Bay deepened 31 → 117 mm; what was actually blocking it and what it cost. |
 | `PATCH_NOTES_v6.md`   | The full internal build: 102 components fitted, deck layout logic, bay door and load cell added. |
+| `PATCH_NOTES_v7.md`   | Mecanum wheel conversion: the 30 mm drop, ground clearance cost, wheel arches and the wheelbase change. |
 | `ViewFile.pdf`        | Reference document. |
 | `reference_links.txt` | Scribd links: Robofest Gujarat competition doc + ideation document. |
 
@@ -104,14 +106,12 @@ E:\free\bin\freecad.exe "D:\robo_fest\01_cad_design\macros\fc_bridge.py"
 | | |
 |---|---|
 | Size limit | 300 × 300 × 300 mm (static; workspace may exceed it) |
-| Current model | **282 × 271 × 272 mm** — legal, smallest margin 18 mm |
+| Current model | **240 × 267 × 242 mm** — legal, smallest margin 33 mm |
 | LiDAR coverage | clean 360°, scan plane 240 mm above ground |
 | Medicine bay | 132 × 117 × 63 mm, **973 cm³**, sealed door + load cell |
 | Components fitted | **102** placed inside the shell, 0 clashes |
 | Est. mass | ~17 kg dry, ~18.6 kg with payload |
-| Drive | Ø120 mm wheels, 150 mm wheelbase, 48 mm ground clearance |
-| Wheelbase | 150 mm, 30 mm tyre-to-tyre gap |
-| Ground clearance | 48 mm |
+| Drive | **Ø60 mm mecanum ×4**, 190 mm wheelbase, 240 mm track, 16 mm ground clearance |
 | Compute | Raspberry Pi 5 (8 GB) + ESP32-P4 module |
 | Sensing | 360° LiDAR, 4× ultrasonic, IMU, IR line array, wheel encoders, 4× camera |
 | Power | 4S Li-ion 14.8 V 8 Ah, BMS, e-stop |
