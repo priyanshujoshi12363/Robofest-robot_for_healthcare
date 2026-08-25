@@ -23,10 +23,11 @@ VIEWS = {
 }
 VIS = (0, 1, 3)
 
+# Z bands after the 30 mm drop that came with the 60 mm mecanum wheels
 DECKS = [
-    ("deck0_power",   78.0, 128.0, "DECK 0  -  battery and cell management"),
-    ("deck1_dist",   128.0, 162.0, "DECK 1  -  drive and power distribution"),
-    ("deck2_compute", 158.0, 214.0, "DECK 2  -  compute and sensing"),
+    ("deck0_power",   46.0,  98.0, "DECK 0  -  battery and cell management"),
+    ("deck1_dist",    98.0, 131.0, "DECK 1  -  drive and power distribution"),
+    ("deck2_compute", 131.0, 184.0, "DECK 2  -  compute, audio and sensing"),
 ]
 
 STRUCT = ("BodyShell", "TopCap", "ChassisBand", "SidePanel", "CamStripe",

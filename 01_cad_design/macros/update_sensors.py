@@ -80,18 +80,22 @@ for lbl in ("DownSensorL", "DownSensorR", "DownSensorL_ring",
 # the head above it rotates and carries the scan window.
 LX, LY = 70.0, 98.5
 CX, CY = 150.0, 150.0
-BASE_Z0, BASE_Z1 = 198.0, 220.0
-HEAD_Z1 = 253.0
+# A1M8 is 60 mm tall overall: 20 mm base, then the head sits DIRECTLY on it.
+# An earlier version started the head at 226 and left it floating 6 mm clear.
+BASE_Z0, BASE_Z1 = 198.0, 218.0
+HEAD_Z1 = BASE_Z1 + 40.0            # 258
+SCAN_Z = BASE_Z0 + 40.0             # 238, optical centre
 put("LidarBase",
     rrect(CX - LX / 2, CY - LY / 2, CX + LX / 2, CY + LY / 2,
           BASE_Z0, BASE_Z1, 8.0), BLACKP)
-put("LidarBody", cyl(35.0, HEAD_Z1 - 226.0, (CX, CY, 226.0)), DARK)
-put("LidarRing", cyl(35.4, 10.0, (CX, CY, 232.0)), (0.10, 0.45, 0.95))
+_head = cyl(35.0, HEAD_Z1 - BASE_Z1, (CX, CY, BASE_Z1))
+_head = _head.cut(cyl(35.6, 10.0, (CX, CY, SCAN_Z - 5.0)))
+put("LidarBody", _head, DARK)
+put("LidarRing", cyl(35.2, 10.0, (CX, CY, SCAN_Z - 5.0)), (0.10, 0.45, 0.95))
 put("LidarMotorPod",
-    bx(CX - 16, CY + 30, BASE_Z0 + 2, CX + 16, CY + 46, BASE_Z1 + 4), DARK)
+    bx(CX - 16, CY + 32, BASE_Z0 + 2, CX + 16, CY + 48, BASE_Z1 - 2), DARK)
 put("LidarConnector",
-    bx(CX - 9, CY - 52, BASE_Z0 + 4, CX + 9, CY - 44, BASE_Z0 + 13), ALU)
-SCAN_Z = 237.0
+    bx(CX - 9, CY - 52, BASE_Z0 + 5, CX + 9, CY - 44, BASE_Z0 + 14), ALU)
 print("  RPLIDAR A1M8   %.1f x %.1f footprint, top %.0f, scan plane Z %.0f"
       % (LX, LY, HEAD_Z1, SCAN_Z))
 
@@ -182,9 +186,10 @@ for ax, lo, hi in (("X", X[0], X[1]), ("Y", Y[0], Y[1]), ("Z", Z[0], Z[1])):
 # nothing may block the new, higher scan plane
 blk = [o.Label for o in sol
        if not o.Label.startswith("Lidar")
-       and o.Shape.BoundBox.ZMax > 232.01 and o.Shape.BoundBox.ZMin < 241.99]
+       and o.Shape.BoundBox.ZMax > SCAN_Z - 4.99
+       and o.Shape.BoundBox.ZMin < SCAN_Z + 4.99]
 print()
-print("  LiDAR scan plane Z 232-242: %s"
+print("  LiDAR scan plane Z 233-243: %s"
       % (", ".join(blk) if blk else "CLEAR, full 360"))
 
 # ultrasonic beams must not be blocked by the wheels

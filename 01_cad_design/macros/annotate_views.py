@@ -23,14 +23,13 @@ WHEELS = ("Wheel_WFL", "Wheel_WFR", "Wheel_WRL", "Wheel_WRR")
 BOM = {
     1:  ("RaspberryPi5",         "Raspberry Pi 5 8GB"),
     2:  ("ESP32P4_DevKit",       "ESP32-P4 DevKit"),
-    3:  ("LidarBody",            "360 deg LiDAR"),
-    4:  ("CamBarrel",            "Front camera"),
-    5:  ("BayCamera",            "Bay camera"),
-    6:  ("DownSensorL",          "Downward camera"),
-    7:  ("Ultrasonic_FL",        "Ultrasonic x4"),
+    3:  ("LidarBody",            "RPLIDAR A1M8"),
+    4:  ("CamBarrel",            "Pi Camera Module 3"),
+    5:  ("BayCamera",            "Bay USB webcam"),
+    6:  ("IRArray_Line",         "IR line array"),
+    7:  ("US_Front_1",           "Ultrasonic x8"),
     8:  ("IMU_9DOF",             "IMU 9-DOF"),
     9:  ("Encoder_FL",           "Wheel encoder x4"),
-    10: ("IRArray_Line",         "IR line array"),
     11: ("MicArray_4ch",         "4-mic array"),
     12: ("Speaker_40mm",         "Speaker"),
     13: ("AudioAmp",             "Audio amplifier"),
@@ -83,7 +82,7 @@ def all_visible():
             o.ViewObject.Transparency = 0
 
 
-def cam(pos, look=(150, 150, 130), up=(0, 0, 1)):
+def cam(pos, look=(150, 150, 102), up=(0, 0, 1)):
     c = view.getCameraNode()
     p = App.Vector(*pos)
     d = App.Vector(*look) - p
@@ -151,14 +150,14 @@ capture("ann_internals_iso",
 # --- B: internals, plan ----------------------------------------------------
 all_visible()
 vis(SHELL + DOOR + WHEELS + ("BayCeiling", "MountPlate_Compute"), False)
-cam((150, 150, 900), (150, 150, 130), (0, 1, 0))
+cam((150, 150, 900), (150, 150, 102), (0, 1, 0))
 capture("ann_internals_top",
         [1, 2, 8, 11, 12, 13, 20, 23, 24, 25, 26, 27, 28, 29, 33, 34, 37, 41, 42])
 
 # --- C: cutaway on the centreline -----------------------------------------
 import Part
 all_visible()
-half = Part.makeBox(400, 400, 400, App.Vector(150, -60, -20))
+half = Part.makeBox(400, 400, 400, App.Vector(150, -60, -40))
 keep = {}
 for o in list(doc.Objects):
     if not (hasattr(o, "Shape") and o.Shape and not o.Shape.isNull()):
@@ -183,13 +182,13 @@ doc.recompute()
 
 # --- D: medicine bay, door open -------------------------------------------
 all_visible()
-hinge = App.Vector(220, 24, 118)
+hinge = App.Vector(220, 24, 88)
 for l in DOOR + ("BayDoor_Hinges",):
     o = O(l)
     if o:
         o.Placement.rotate(hinge, App.Vector(0, 0, 1), -115)
 doc.recompute()
-cam((470, -520, 300), (150, 85, 118))
+cam((470, -520, 300), (150, 85, 88))
 capture("ann_bay", [5, 14, 15, 16, 17, 18])
 for l in DOOR + ("BayDoor_Hinges",):
     o = O(l)
@@ -199,13 +198,13 @@ doc.recompute()
 
 # --- E: rear service panel -------------------------------------------------
 all_visible()
-cam((320, 690, 320), (150, 250, 165))
+cam((320, 690, 320), (150, 250, 135))
 capture("ann_rear", [31, 32, 35, 37])
 
 # --- F: external sensing ---------------------------------------------------
 all_visible()
-cam((560, -560, 260), (150, 130, 110))
-capture("ann_external", [3, 4, 6, 7, 9, 10, 36])
+cam((560, -560, 260), (150, 130, 85))
+capture("ann_external", [3, 4, 6, 7, 9, 36])
 
 all_visible()
 cam((640, -520, 470))

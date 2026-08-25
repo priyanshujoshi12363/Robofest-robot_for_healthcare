@@ -4,116 +4,116 @@
  "h": 1620,
  "anchors": {
   "1": {
-   "x": 0.44259,
-   "y": 0.7037,
+   "x": 0.44815,
+   "y": 0.68148,
    "name": "Raspberry Pi 5 8GB",
    "label": "RaspberryPi5"
   },
   "2": {
-   "x": 0.54877,
-   "y": 0.73704,
+   "x": 0.54444,
+   "y": 0.71111,
    "name": "ESP32-P4 DevKit",
    "label": "ESP32P4_DevKit"
   },
   "8": {
    "x": 0.50123,
-   "y": 0.55802,
+   "y": 0.55062,
    "name": "IMU 9-DOF",
    "label": "IMU_9DOF"
   },
   "11": {
    "x": 0.5,
-   "y": 0.65309,
+   "y": 0.6358,
    "name": "4-mic array",
    "label": "MicArray_4ch"
   },
   "12": {
-   "x": 0.57037,
-   "y": 0.65309,
+   "x": 0.56358,
+   "y": 0.6358,
    "name": "Speaker",
    "label": "Speaker_40mm"
   },
   "13": {
-   "x": 0.59074,
-   "y": 0.55062,
+   "x": 0.5821,
+   "y": 0.54321,
    "name": "Audio amplifier",
    "label": "AudioAmp"
   },
   "20": {
-   "x": 0.42716,
-   "y": 0.40494,
+   "x": 0.43395,
+   "y": 0.41111,
    "name": "Motor driver x2",
    "label": "MotorDriver_Front"
   },
   "23": {
    "x": 0.5,
-   "y": 0.38395,
+   "y": 0.39259,
    "name": "4S Li-ion pack",
    "label": "BatteryPack_4S"
   },
   "24": {
-   "x": 0.47346,
-   "y": 0.42469,
+   "x": 0.47593,
+   "y": 0.42963,
    "name": "BMS 4S",
    "label": "BMS_4S_20A"
   },
   "25": {
-   "x": 0.43025,
-   "y": 0.26914,
+   "x": 0.43704,
+   "y": 0.28889,
    "name": "Buck 5.1V - Pi",
    "label": "Buck_5V1_Pi"
   },
   "26": {
-   "x": 0.52222,
-   "y": 0.26914,
+   "x": 0.51975,
+   "y": 0.28889,
    "name": "Buck 6V - servo",
    "label": "Buck_6V_Servo"
   },
   "27": {
-   "x": 0.59444,
-   "y": 0.27901,
+   "x": 0.58519,
+   "y": 0.29753,
    "name": "3V3 logic reg",
    "label": "Reg_3V3_Logic"
   },
   "28": {
    "x": 0.5,
-   "y": 0.40494,
+   "y": 0.41111,
    "name": "Power dist board",
    "label": "PowerDistBoard"
   },
   "29": {
-   "x": 0.42716,
-   "y": 0.42469,
+   "x": 0.43395,
+   "y": 0.42963,
    "name": "Main fuse",
    "label": "MainFuse_Holder"
   },
   "33": {
-   "x": 0.48642,
-   "y": 0.29136,
+   "x": 0.48765,
+   "y": 0.30864,
    "name": "Current sensor",
    "label": "CurrentSensor_INA219"
   },
   "34": {
-   "x": 0.52654,
-   "y": 0.29136,
+   "x": 0.52407,
+   "y": 0.30864,
    "name": "Voltage monitor",
    "label": "VoltageMonitor"
   },
   "37": {
-   "x": 0.41728,
-   "y": 0.21852,
+   "x": 0.42469,
+   "y": 0.24321,
    "name": "Cooling fan x2",
    "label": "CoolingFan_L"
   },
   "41": {
-   "x": 0.57901,
-   "y": 0.2963,
+   "x": 0.5716,
+   "y": 0.31358,
    "name": "Terminal blocks",
    "label": "TerminalBlock"
   },
   "42": {
-   "x": 0.56296,
-   "y": 0.6358,
+   "x": 0.55679,
+   "y": 0.62099,
    "name": "Powered USB hub",
    "label": "USBHub_Powered"
   }

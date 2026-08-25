@@ -73,7 +73,7 @@ def smooth():
     print("  tessellation tightened on %d objects" % n)
 
 
-def cam(pos, look=(150, 150, 130), up=(0, 0, 1)):
+def cam(pos, look=(150, 150, 102), up=(0, 0, 1)):
     """Point the camera from `pos` at `look`."""
     import pivy.coin as coin
     c = view.getCameraNode()
@@ -131,10 +131,10 @@ vis(SHELL + DOOR + WHEELS + ("BayCeiling",), False)
 cam((620, -500, 450))
 snap("03_internals_iso")
 
-cam((150, 150, 900), (150, 150, 130), (0, 1, 0))
+cam((150, 150, 900), (150, 150, 102), (0, 1, 0))
 snap("04_internals_top")
 
-cam((900, 150, 200), (150, 150, 130))
+cam((900, 150, 200), (150, 150, 102))
 snap("05_internals_side")
 
 cam((150, -820, 200), (150, 150, 140))
@@ -142,7 +142,7 @@ snap("06_internals_front")
 
 # -------------------------------------------------------------- 7 cutaway
 all_visible()
-half = Part.makeBox(400, 400, 400, App.Vector(150, -60, -20))
+half = Part.makeBox(400, 400, 400, App.Vector(150, -60, -40))
 keep = {}
 for o in list(doc.Objects):
     if not (hasattr(o, "Shape") and o.Shape and not o.Shape.isNull()):
@@ -169,13 +169,13 @@ all_visible()
 
 # ------------------------------------------------------------- 8 bay open
 all_visible()
-hinge = App.Vector(220, 24, 118)
+hinge = App.Vector(220, 24, 88)
 for l in DOOR + ("BayDoor_Hinges",):
     o = O(l)
     if o:
         o.Placement.rotate(hinge, App.Vector(0, 0, 1), -115)
 doc.recompute()
-cam((480, -540, 300), (150, 90, 118))
+cam((480, -540, 300), (150, 90, 88))
 snap("08_bay_open", False)
 for l in DOOR + ("BayDoor_Hinges",):
     o = O(l)
@@ -185,7 +185,7 @@ doc.recompute()
 
 # ----------------------------------------------------------- 9 rear panel
 all_visible()
-cam((330, 700, 330), (150, 250, 165))
+cam((330, 700, 330), (150, 250, 135))
 snap("09_rear_panel", False)
 
 # ------------------------------------------------------------ 10 exploded
@@ -224,7 +224,7 @@ for l in DOOR + ("BayDoor_Hinges",):
         o.Placement.Base = o.Placement.Base + App.Vector(0, -150, 40)
         moved.append((o.Name, None))
 doc.recompute()
-cam((760, -640, 620), (150, 150, 250))
+cam((760, -640, 620), (150, 150, 220))
 snap("10_exploded")
 for name, dz in moved:
     o = doc.getObject(name)

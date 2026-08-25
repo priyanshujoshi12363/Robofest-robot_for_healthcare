@@ -4,62 +4,62 @@
  "h": 1620,
  "anchors": {
   "1": {
-   "x": 0.46667,
-   "y": 0.4963,
+   "x": 0.45247,
+   "y": 0.55432,
    "name": "Raspberry Pi 5 8GB",
    "label": "RaspberryPi5"
   },
   "2": {
-   "x": 0.53827,
-   "y": 0.54444,
+   "x": 0.5284,
+   "y": 0.60864,
    "name": "ESP32-P4 DevKit",
    "label": "ESP32P4_DevKit"
   },
   "3": {
-   "x": 0.55864,
-   "y": 0.24074,
-   "name": "360 deg LiDAR",
+   "x": 0.54568,
+   "y": 0.25802,
+   "name": "RPLIDAR A1M8",
    "label": "LidarBody"
   },
   "4": {
-   "x": 0.47469,
-   "y": 0.49383,
-   "name": "Front camera",
+   "x": 0.45988,
+   "y": 0.55926,
+   "name": "Pi Camera Module 3",
    "label": "CamBarrel"
   },
   "5": {
-   "x": 0.48519,
-   "y": 0.57654,
-   "name": "Bay camera",
+   "x": 0.47593,
+   "y": 0.64444,
+   "name": "Bay USB webcam",
    "label": "BayCamera"
   },
   "14": {
-   "x": 0.5037,
-   "y": 0.70864,
+   "x": 0.49136,
+   "y": 0.77407,
    "name": "Load cell",
    "label": "LoadCell_Bar"
   },
   "18": {
-   "x": 0.47469,
-   "y": 0.51852,
+   "x": 0.46111,
+   "y": 0.57531,
    "name": "Bay LED strips",
    "label": "BayLight"
   },
   "23": {
-   "x": 0.57407,
-   "y": 0.56914,
+   "x": 0.56543,
+   "y": 0.62222,
    "name": "4S Li-ion pack",
    "label": "BatteryPack_4S"
   },
   "28": {
-   "x": 0.58827,
-   "y": 0.50988,
+   "x": 0.58025,
+   "y": 0.56173,
    "name": "Power dist board",
    "label": "PowerDistBoard"
   },
   "36": {
-   "x": 0.40247,
-   "y": 0.53457,
+   "x": 0.38519,
+   "y": 0.59383,
    "name": "Status LED strip",
    "label": "LEDStripL"
   }

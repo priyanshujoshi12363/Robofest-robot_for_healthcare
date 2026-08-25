@@ -4,44 +4,38 @@
  "h": 1620,
  "anchors": {
   "3": {
-   "x": 0.50247,
-   "y": 0.24691,
-   "name": "360 deg LiDAR",
+   "x": 0.50123,
+   "y": 0.25926,
+   "name": "RPLIDAR A1M8",
    "label": "LidarBody"
   },
   "4": {
-   "x": 0.43827,
-   "y": 0.44444,
-   "name": "Front camera",
+   "x": 0.42963,
+   "y": 0.50123,
+   "name": "Pi Camera Module 3",
    "label": "CamBarrel"
   },
   "6": {
-   "x": 0.37222,
-   "y": 0.6679,
-   "name": "Downward camera",
-   "label": "DownSensorL"
-  },
-  "7": {
-   "x": 0.37716,
-   "y": 0.66914,
-   "name": "Ultrasonic x4",
-   "label": "Ultrasonic_FL"
-  },
-  "9": {
-   "x": 0.40247,
-   "y": 0.66173,
-   "name": "Wheel encoder x4",
-   "label": "Encoder_FL"
-  },
-  "10": {
-   "x": 0.44444,
-   "y": 0.6963,
+   "x": 0.43889,
+   "y": 0.7679,
    "name": "IR line array",
    "label": "IRArray_Line"
   },
+  "7": {
+   "x": 0.39136,
+   "y": 0.73827,
+   "name": "Ultrasonic x8",
+   "label": "US_Front_1"
+  },
+  "9": {
+   "x": 0.3821,
+   "y": 0.73457,
+   "name": "Wheel encoder x4",
+   "label": "Encoder_FL"
+  },
   "36": {
-   "x": 0.36358,
-   "y": 0.49506,
+   "x": 0.35185,
+   "y": 0.55062,
    "name": "Status LED strip",
    "label": "LEDStripL"
   }
