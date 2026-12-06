@@ -149,6 +149,79 @@ def forearm_shape():
     return fuse([plate, web, body])
 
 
+# ---- structural upgrade (arm only): box-section links with X-braced
+# sides, gusseted servo clamps. Outer size unchanged.
+RIB = 3.0                 # X rib width
+WALL_T = 2.5              # top/bottom box walls
+
+
+def _x_bay_cutters(a, b, h, y0, y1):
+    """Four triangles between an X brace and a bay's frame, as cutters."""
+    cx = (a + b) / 2.0
+    tris = [((a, h), (b, h), (cx, 0.0)), ((a, -h), (b, -h), (cx, 0.0)),
+            ((a, h), (a, -h), (cx, 0.0)), ((b, h), (b, -h), (cx, 0.0))]
+    out = []
+    for t in tris:
+        gx = sum(p[0] for p in t) / 3.0
+        gz = sum(p[1] for p in t) / 3.0
+        # shrink about the centroid so ribs and rim are left standing
+        pts = []
+        for (x, z) in t:
+            r = math.hypot(x - gx, z - gz)
+            k = max(0.0, (r - RIB * 1.6) / r) if r > 0 else 0.0
+            pts.append(V(gx + (x - gx) * k, y0 - 1, gz + (z - gz) * k))
+        if min(math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z)
+               for i in range(3)) < 2.0:
+            continue
+        w = Part.makePolygon(pts + [pts[0]])
+        out.append(Part.Face(w).extrude(V(0, y1 - y0 + 2, 0)))
+    return out
+
+
+def link_plates(length):
+    """Box-section link: two side plates with X bracing, closed top and
+    bottom between them, from the joint hub out to the far servo clamp."""
+    x1 = length - 44.0
+    h_in = 11.0 - WALL_T                  # bay half-height inside the walls
+    span = x1 - 16.0
+    n = max(1, int(round(span / 34.0)))
+    bw = span / n
+    out = []
+    for y0, y1 in (Y_PLATE_H, Y_PLATE_I):
+        p = bx(0, y0, -11, x1, y1, 11).fuse(cyl(11, y1 - y0, (0, y0, 0),
+                                                (0, 1, 0)))
+        for i in range(n):
+            a, b = 16.0 + i * bw + RIB / 2, 16.0 + (i + 1) * bw - RIB / 2
+            for c in _x_bay_cutters(a, b, h_in - RIB / 2, y0, y1):
+                p = p.cut(c)
+        p = p.cut(cyl(3.0, y1 - y0 + 2, (0, y0 - 1, 0), (0, 1, 0)))
+        out.append(p)
+    # top + bottom walls close the box between the plates
+    ya, yb = Y_PLATE_I[1], Y_PLATE_H[0]
+    for z0 in (11.0 - WALL_T, -11.0):
+        # start past the swing circle of the joint servo's tabs (r 19.7)
+        out.append(bx(21.0, ya, z0, x1, yb, z0 + WALL_T))
+    return fuse(out)
+
+
+_joint_bracket_v9 = joint_bracket
+
+
+def joint_bracket(x_end):
+    """v9 clamp + gussets in the four inside corners of the end web."""
+    jb = _joint_bracket_v9(x_end)
+    zc = S_WID / 2
+    xb = x_end - 41.0
+    g = 3.2
+    gus = []
+    for sz in (1, -1):
+        pts = [V(xb, Y_CHEEK[1], sz * zc), V(xb + g, Y_CHEEK[1], sz * zc),
+               V(xb, Y_CHEEK[1], sz * (zc - g))]
+        f = Part.Face(Part.makePolygon(pts + [pts[0]]))
+        gus.append(f.extrude(V(0, (Y_FACE - S_FACE) - Y_CHEEK[1], 0)))
+    return fuse([jb] + gus)
+
+
 _arm_local_parts_v10 = arm_local_parts
 
 

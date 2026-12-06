@@ -37,6 +37,13 @@ chains `build_v11.py`, `build_v10.py` and `build_v9.py`.
   - The horn plate is now 5 mm thick and r12, with 4 x M3 holes for a 25T aluminium horn.
   - The web is wider.
   - The unused elbow idler bush (`Arm_Idler3`) is removed.
+- **Arm structure upgrade (arm only; base, slope and body untouched):**
+  - Upper arm and forearm are **closed box sections**: 2.5 mm top and bottom walls between the side plates. The walls start 21 mm from the near joint, outside the swing circle of that servo's tabs.
+  - The side plates are **X-braced** (3 mm ribs) instead of open windows.
+  - **Gussets** fill the inside corners of every servo clamp's end web.
+  - Outer size is unchanged, so the fold, rest pose and cube fit are the same.
+  - Weight: upper arm 23.6 -> 31.7 cm3, forearm 26.6 -> 49.0 cm3 of PETG.
+  - Shoulder and wrist were already double-shear (plates both sides). The elbow stays single-sided so the arm can fold flat; it uses the 5 mm plate and alu horn instead.
 - **Front camera fascia is printed.** The v7 strip was two halves with an open gap at the camera.
   - It is now one piece with a square lens window (bezel + 0.3 mm) and the two LED holes.
   - 4 x M2 standoffs on the back take the Pi Camera Module 3 board (21 x 12.5 mm hole pattern).
@@ -62,6 +69,13 @@ Links: upper arm 95 mm, forearm 140 mm (57 mm crank), wrist to grip 94 mm.
 | Front | 84 mm in front of the bumper |
 
 Drop point: over the open door.
+
+## Still to add
+
+- **J1 base servo mount.** The servo sits in a clearance pocket under the slope; nothing clamps its tabs. It needs a printed cradle under the slope.
+- **Door servo (MG90S) mount.** It sits in a pocket in the front face; nothing clamps it. It needs a small printed bracket.
+
+Both are on the base/body, which was left unchanged on purpose in this round.
 
 ## Checks (v12)
 

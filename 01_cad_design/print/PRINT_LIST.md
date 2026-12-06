@@ -43,8 +43,8 @@ Big shells: `stl/` versions need a 256 mm bed (Bambu A1/P1/X1, Prusa XL). For a 
 | Arm_Turntable | PETG | 44 x 42 x 18 | 4.4 | yes | yes | bolts to the J1 MG996R horn |
 | Arm_ThrustRing | PETG | 45 x 43 x 19 | 1.7 | yes | yes | or a 40 mm thrust bearing |
 | Arm_ShoulderBracket | PETG | 41 x 58 x 55 | 19.9 | yes | yes | holds the J2 shoulder MG996R |
-| Arm_UpperArm | PETG | 124 x 61 x 44 | 23.6 | yes | yes | 95 mm link + elbow servo clamp |
-| Arm_Forearm | PETG | 44 x 64 x 169 | 28.3 | yes | yes | 140 mm cranked link, 5 mm horn plate: use a 25T aluminium horn, 4 x M3 |
+| Arm_UpperArm | PETG | 124 x 61 x 44 | 31.7 | yes | yes | 95 mm link + elbow servo clamp |
+| Arm_Forearm | PETG | 44 x 64 x 169 | 49.0 | yes | yes | 140 mm cranked link, 5 mm horn plate: use a 25T aluminium horn, 4 x M3 |
 | Arm_GripperFrame | PETG | 92 x 73 x 67 | 21.5 | yes | yes | wrist yoke, gripper servo cradle, camera post |
 | Arm_GripperJaws | PETG | 54 x 42 x 39 | 8.4 | yes | yes | gear-coupled jaws |
 | Arm_GripperPads_1 | TPU 95A | 19 x 29 x 17 | 1.3 | yes | yes | grip pads |
@@ -54,7 +54,7 @@ Big shells: `stl/` versions need a 256 mm bed (Bambu A1/P1/X1, Prusa XL). For a 
 
 Solid volume by material (slicer infill brings the real figure down to roughly 35-45 % of this for PETG):
 
-- PETG: 1636 cm3 solid  (~2077 g at 100 %, ~831 g at typical settings)
+- PETG: 1664 cm3 solid  (~2114 g at 100 %, ~846 g at typical settings)
 - TPU 95A: 4 cm3 solid  (~5 g at 100 %, ~5 g at typical settings)
 
 Not printed - buy: 4 x MG996R (base, shoulder, wrist, gripper) + 1 x DS3218MG 270 deg (elbow), metal horns, 1 x MG90S (cage lid), 2 mm clear acrylic for the cage windows, PCA9685 servo driver, 6 V / 10 A buck for the arm, 25 x 24 mm camera for the gripper, M3 hardware, and every electronic part in `03_docs/EQUIPMENT_LIST.md`.
