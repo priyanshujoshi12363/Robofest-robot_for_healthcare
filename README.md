@@ -20,11 +20,20 @@ robo_fest/
 
 | File | What it is |
 |---|---|
-| `RobofestHealthcareBot_v7.FCStd`    | **The model.** Open this one in FreeCAD. 204 solids, mecanum drive, routed harness. |
+| `RobofestHealthcareBot_v12_FULL.FCStd` | **The model.** Open this one in FreeCAD. Whole robot with the arm parked: storage bay inside with a bottom-axle tilt door, 20.6 deg front slope with the inclined arm base, 5-servo arm, LiDAR on a riser. 268 x 282 x 293.7 mm parked. |
+| `RobofestArm_v12.FCStd`             | The arm on its own: live arm (run `macros/play_arm_v12.FCMacro`) plus 7 stages side by side (rest, unfold, pick L/R/F, lift, drop). |
+| `RobofestHealthcareBot_v12.FCStd`   | The robot with only the inclined arm base on the slope. |
+| `RobofestHealthcareBot_v12_PRINT.FCStd` | Only the 3D-printable parts, hollowed and pocketed. STLs and `PRINT_LIST.md` in `print/`. |
+| `RobofestHealthcareBot_v9.FCStd`    | Earlier revision: arm on a turntable on top, top-loading tray. |
+| `RobofestHealthcareBot_v7.FCStd`    | Previous revision - 204 solids, mecanum drive, routed harness. |
 | `RobofestHealthcareBot_v7.step`     | AP214 assembly export — 204 named, individually coloured solids. |
 | `RobofestHealthcareBot_v6.FCStd`    | Previous revision — Ø120 all-terrain wheels. |
 | `RobofestHealthcareBot_v5.FCStd`    | Previous revision — correct shell, empty inside. |
 | `RobofestHealthcareBot_v5.step`     | Its STEP export. |
+| `macros/build_v12.py`               | Builds v12 (FULL, robot, arm file, macro, renders into `02_images/v12/`). Chains `build_v11.py`, `build_v10.py` and `build_v9.py`. |
+| `macros/build_v9.py`                | Builds v9 from v7: tray, arm, moved parts and cables, pose checks, renders into `02_images/v9/`. |
+| `macros/make_printable.py`          | Builds the printable set and `print/PRINT_LIST.md` from the FULL model (`VERSION` at the top). |
+| `print/`                            | STL per printed part (`stl/`), half-shells for 220 mm beds (`stl_split_220/`), part list. |
 | `macros/fc_bridge.py`               | Opens the model in the FreeCAD GUI and starts a command bridge, so the session can be driven live from outside. |
 | `macros/open_and_check.FCMacro`     | Opens the model and prints a legality report (bounding box, symmetry, wheelbase, ground clearance). |
 | `macros/render_views.FCMacro`       | Saves the standard 7-view PNG set into `02_images/cad_views/`. |
@@ -95,6 +104,7 @@ E:\free\bin\freecad.exe "D:\robo_fest\01_cad_design\macros\fc_bridge.py"
 | `PATCH_NOTES_v4.md`   | Rebuild to the revised concept sheets — and the broken-geometry blocker that had made a real medicine bay impossible in every earlier revision. |
 | `PATCH_NOTES_v5.md`   | Bay deepened 31 → 117 mm; what was actually blocking it and what it cost. |
 | `PATCH_NOTES_v6.md`   | The full internal build: 102 components fitted, deck layout logic, bay door and load cell added. |
+| `PATCH_NOTES_v12.md`  | v10-v12: front slope, bay door on a bottom axle, inclined arm base, separate arm file, checks. |
 | `PATCH_NOTES_v7.md`   | Mecanum wheel conversion: the 30 mm drop, ground clearance cost, wheel arches and the wheelbase change. |
 | `ViewFile.pdf`        | Reference document. |
 | `reference_links.txt` | Scribd links: Robofest Gujarat competition doc + ideation document. |

@@ -1,0 +1,36 @@
+# play_arm_v12.FCMacro - runs the MEDIBOT X1 arm through its cycle
+# Open RobofestArm_v12.FCStd, then Macro > Execute this file.
+import FreeCAD as App, FreeCADGui as Gui, time
+V = App.Vector
+R = App.Rotation
+P = App.Placement
+B0 = P(V(150.0, 80.48876558411608, 197.61329177569044), R(0.17842480549373665, 0.0, 0.0, 0.9839535501153103))
+SH_DZ, L1, L2, C_OFF = 16.0, 95.0, 140.0, 57.0
+SEQ = [('park', {'psi': 0.0, 't2': 4.0, 't3': 176.0, 't4': 15.0, 'grip': 3.0}), ('up_P', {'psi': 0.0, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 3.0}), ('up_L', {'psi': -171.17, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 16.0}), ('pick_L_above', {'psi': -175.8, 't2': 37.32, 't3': -86.51, 't4': -39.24, 'grip': 16.0}), ('pick_L', {'psi': -171.17, 't2': 17.76, 't3': -72.93, 't4': -31.53, 'grip': 11.5}), ('lift_L', {'psi': -175.8, 't2': 37.32, 't3': -86.51, 't4': -39.24, 'grip': 11.5}), ('up_Lc', {'psi': -171.17, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 11.5}), ('up_C', {'psi': -94.98, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 11.5}), ('cage_above', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 11.5}), ('cage_drop', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 16.0}), ('cage_up', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 16.0}), ('up_Co', {'psi': -94.98, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 16.0}), ('up_R', {'psi': -32.16, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 16.0}), ('pick_R_above', {'psi': -28.19, 't2': 33.48, 't3': -89.6, 't4': -23.83, 'grip': 16.0}), ('pick_R', {'psi': -32.16, 't2': 13.3, 't3': -75.2, 't4': -16.81, 'grip': 11.5}), ('lift_R', {'psi': -28.19, 't2': 33.48, 't3': -89.6, 't4': -23.83, 'grip': 11.5}), ('up_Rc', {'psi': -32.16, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 11.5}), ('up_C', {'psi': -94.98, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 11.5}), ('cage_above', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 11.5}), ('cage_drop', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 16.0}), ('cage_up', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 16.0}), ('up_Co', {'psi': -94.98, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 16.0}), ('up_F', {'psi': -104.76, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 16.0}), ('pick_F_above', {'psi': -105.77, 't2': 55.06, 't3': -89.47, 't4': -35.74, 'grip': 16.0}), ('pick_F', {'psi': -104.76, 't2': 34.03, 't3': -75.07, 't4': -29.03, 'grip': 11.5}), ('lift_F', {'psi': -105.77, 't2': 55.06, 't3': -89.47, 't4': -35.74, 'grip': 11.5}), ('up_Fc', {'psi': -104.76, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 11.5}), ('up_C', {'psi': -94.98, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 11.5}), ('cage_above', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 11.5}), ('cage_drop', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 16.0}), ('cage_up', {'psi': -94.98, 't2': 70.01, 't3': -92.02, 't4': -108.5, 'grip': 16.0}), ('up_Co', {'psi': -94.98, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 16.0}), ('up_P', {'psi': 0.0, 't2': 0.0, 't3': 90.0, 't4': 0.0, 'grip': 3.0}), ('park', {'psi': 0.0, 't2': 4.0, 't3': 176.0, 't4': 15.0, 'grip': 3.0})]
+STEPS, DT = 18, 0.03
+
+def tr(x, y, z): return P(V(x, y, z), R())
+def ry(d): return P(V(), R(V(0, 1, 0), d))
+def frames(p):
+    B = B0.multiply(P(V(), R(V(0, 0, 1), p['psi'])))
+    S = B.multiply(tr(0, 0, SH_DZ))
+    U = S.multiply(ry(-p['t2']))
+    E = U.multiply(tr(L1, 0, 0)).multiply(ry(-p['t3']))
+    W = E.multiply(tr(L2, C_OFF, 0)).multiply(ry(-p['t4']))
+    return {'B': B, 'S': S, 'U': U, 'UE': U.multiply(tr(L1, 0, 0)),
+            'E': E, 'EW': E.multiply(tr(L2, C_OFF, 0)), 'W': W}
+
+doc = App.ActiveDocument
+parts = [o for o in doc.Objects if hasattr(o, 'Frame')]
+def show(p):
+    F = frames(p)
+    for o in parts:
+        o.Placement = F[o.Frame]
+    Gui.updateGui()
+for i in range(len(SEQ) - 1):
+    a, b = SEQ[i][1], SEQ[i + 1][1]
+    App.Console.PrintMessage('%s -> %s\n' % (SEQ[i][0], SEQ[i + 1][0]))
+    for s in range(STEPS + 1):
+        f = s / float(STEPS)
+        show({k: a[k] + f * (b[k] - a[k]) for k in ('psi', 't2', 't3', 't4')})
+        time.sleep(DT)
