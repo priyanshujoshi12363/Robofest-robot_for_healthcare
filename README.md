@@ -4,11 +4,19 @@ Robofest Gujarat 6.0 · Track A: *Robots for Healthcare*
 
 MEDIBOT X1 drives through hospital corridors on its own, finds medicine bottles on the floor, picks them up with one of its two arms and delivers them to the right patient room while avoiding infection zones. It is fully autonomous and parks inside a 30 × 30 × 30 cm box.
 
-![MEDIBOT X1 Floor Reach](cad/images/robot_iso.png)
+![MEDIBOT X1 Floor Reach](cad/images/design_iso.png)
 
-| Front | Top |
+| Front | Right |
 |---|---|
-| ![front](cad/images/robot_front.png) | ![top](cad/images/robot_top.png) |
+| ![front](cad/images/design_front.png) | ![right](cad/images/design_right.png) |
+
+| Top | Rear |
+|---|---|
+| ![top](cad/images/design_top.png) | ![rear](cad/images/design_rear.png) |
+
+CAD: [`cad/MEDIBOT_Floor_Reach.FCStd`](cad/MEDIBOT_Floor_Reach.FCStd) (printed parts) · [`cad/MEDIBOT_Floor_Reach_With_Electronics.FCStd`](cad/MEDIBOT_Floor_Reach_With_Electronics.FCStd) (with servos, Pi, LiDAR, cameras, battery)
+
+![with electronics](cad/images/robot_iso.png)
 
 ---
 
@@ -84,7 +92,7 @@ All in [`cad/`](cad). Load STLs as they are, do not rotate, 100 % scale, PETG.
 | MG90S servo | 4 | Wrist, gripper × 2 arms |
 | Extension spring ≥ 61 mm eye-to-eye, ≥ 21 N | 2 | Shoulder assist (see `cad/Assembly.txt`) |
 
-Full electronics list: `cad/Current_Electronics.txt` and `03_docs/ORDER_LIST_v12.md`.
+Full electronics list: `cad/Current_Electronics.txt` · assembly notes: `cad/Assembly.txt` · shopping list: `cad/RoboFest_10_Day_Shopping_List_Final.pdf`.
 
 ---
 
@@ -105,6 +113,8 @@ Full electronics list: `cad/Current_Electronics.txt` and `03_docs/ORDER_LIST_v12
 
 [`05_pi/`](05_pi) runs on the Pi at `/home/ubuntu/medibot`:
 
+- `tools/cam_stream.py` — plain webcam stream on `http://<pi>:8080`.
+- `requirements.txt` — Python packages for the Pi (`python3 -m venv venv && venv/bin/pip install -r requirements.txt`).
 - `vision/robot_eye.py` — live YOLOv8n (NCNN, 320 px, ~27 ms per frame on the Pi 5), QR / ArUco room markers, red infection-zone mask, line position and a preview of the mission state machine, streamed to `http://<pi>:8080`.
 - `Connect-Medibot.cmd`, `watch_medibot.ps1`, `enable_usb_ssh.sh`, `medibot-wifi` — connect to the Pi over USB, Ethernet or Wi-Fi (`ssh ubuntu@medibot.local`).
 - See [`05_pi/README.md`](05_pi/README.md).
@@ -119,7 +129,7 @@ Full electronics list: `cad/Current_Electronics.txt` and `03_docs/ORDER_LIST_v12
 |---|---|
 | `cad/` | Current design: FreeCAD files, print zips, assembly notes, split / pin / bearing scripts, animation |
 | `cad/images/` | Photos of the current robot |
-| `03_docs/` | Order list, system design |
+| `03_docs/` | Competition rules (`ViewFile.pdf`), submission checklist, reference links |
 | `04_ml/` | YOLO export |
 | `05_pi/` | Raspberry Pi software and connection tools |
 

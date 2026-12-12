@@ -1,0 +1,8 @@
+numpy
+pyyaml
+pyzmq
+pyserial
+psutil
+opencv-python-headless
+ncnn
+pytest

@@ -28,3 +28,11 @@ Desktop.ini
 # Bank / personal paperwork - never on GitHub
 03_docs/*Bank*
 03_docs/*bank*
+
+# Old design docs stay local
+03_docs/*.png
+!03_docs/submission_checklist.png
+03_docs/PATCH_NOTES*.md
+03_docs/EQUIPMENT_LIST.md
+03_docs/ORDER_LIST_v12.md
+03_docs/SYSTEM_DESIGN.md
