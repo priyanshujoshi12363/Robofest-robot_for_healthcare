@@ -84,3 +84,57 @@ For `medibot.local` to work over Wi-Fi, install mDNS on the Pi once: `sudo apt i
 | `sudo medibot-wifi --forget` | Remove a saved network |
 
 Run it from the USB-C connection, because changing Wi-Fi drops a Wi-Fi SSH session. If `netplan apply` fails, the old settings come back.
+
+## Pi ↔ ESP32 link
+
+USB cable from the Pi to the ESP32 **Type-C UART** port, 921600 baud. Every message is one text line with a checksum:
+
+```
+$VEL,42,250,-500*1A2B
+ type seq fields  CRC-16/CCITT
+```
+
+| Pi → ESP32 | Meaning |
+|---|---|
+| `HB` | Heartbeat every 100 ms. No heartbeat for 300 ms → ESP32 cuts the motors |
+| `PING t` | Round-trip time check |
+| `STOP` | Stop driving |
+| `MOTOR 0/1`, `SERVO 0/1` | Enable drive motors / servos |
+| `VEL v w` | Drive: mm/s and mrad/s |
+| `FOLLOW speed` | Line following on the ESP32 |
+| `TURN deg×10 speed` | Exact turn using the IMU |
+| `ARM L/R yaw sh el wr grip ms` | Arm angles in deg×10, move time in ms |
+| `ZERO` | Reset encoders and heading |
+
+| ESP32 → Pi | Meaning |
+|---|---|
+| `ACK seq code` | 0 OK · 1 bad args · 2 unknown · 3 busy · 4 E-stop · 5 disabled |
+| `TEL` (50 Hz) | Time, 4 encoders, line bits, heading, 8 ultrasonics, battery, flags, last heartbeat |
+| `EVT name arg` | `BOOT`, `HB_TIMEOUT`, `HB_OK`, `ESTOP`, `TURN_DONE`, `ARM_DONE` |
+| `PONG` | Answer to `PING` |
+
+Every command gets an ACK; without one the Pi resends the same seq up to 3 times. The ESP32 runs a repeated seq only once. Lost telemetry is counted from seq gaps.
+
+| File | Job |
+|---|---|
+| `link/protocol.py` | Frame encode / decode, checksum, telemetry parsing |
+| `link/esp_link.py` | `EspLink`: serial port, heartbeat, ACK + retry, stats, events; `FakeEsp` simulates the ESP32 |
+| `firmware/medibot_link/` | ESP32 side: `link_core.h` (same protocol in C++), `medibot_link.ino` |
+| `tools/link_monitor.py` | Live dashboard + JSON API |
+| `tests/test_link.py` | 11 tests, including the C++ firmware code compiled and checked against Python |
+
+```
+venv/bin/python tools/link_monitor.py               # real ESP32, dashboard on http://medibot.local:8081
+venv/bin/python tools/link_monitor.py --port fake   # simulated ESP32
+venv/bin/python tools/link_monitor.py --check 3     # health report, exit code 0 = healthy
+venv/bin/python -m pytest -q tests/test_link.py
+```
+
+| Endpoint | Returns |
+|---|---|
+| `GET /` | Live dashboard: health, flags, line sensor, encoders, ultrasonics, battery, events, STOP button |
+| `GET /api/telemetry` | Latest ESP32 data |
+| `GET /api/health` | `ok` + list of problems (200 healthy, 503 not) |
+| `GET /api/status` | Port, round trip, frame and error counters |
+| `GET /api/events` | Last 200 events |
+| `POST /api/stop`, `POST /api/ping` | Stop the robot / measure round trip |
