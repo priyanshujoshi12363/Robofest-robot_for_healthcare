@@ -60,3 +60,27 @@ cd ~/medibot
 ```
 
 Run one viewer at a time. Both use the same camera and port 8080. If a replacement webcam has a different path, update `CAM` in the viewer you are using. The previews listen on all network interfaces, so run them on a trusted network.
+
+## Connect from Windows
+
+Double-click `Connect-Medibot.cmd`. It finds the Pi over the USB-C cable or Wi-Fi by itself and opens the Pi terminal.
+
+| Run | What it does |
+|---|---|
+| `Connect-Medibot.cmd` | Tries USB-C, then `medibot.local` on Wi-Fi, for 90 s |
+| `Connect-Medibot.cmd 10.42.0.23` | Also tries that IP (from the phone hotspot's device list) |
+| `Connect-Medibot.cmd --check` | Only checks the connection and the Pi's identity |
+
+The Pi's host key is pinned, so the script refuses to talk to a different device. If `%USERPROFILE%\.ssh\medibot_ed25519` exists, it logs in with the key; otherwise it asks for the password.
+
+For `medibot.local` to work over Wi-Fi, install mDNS on the Pi once: `sudo apt install avahi-daemon`.
+
+## Change Wi-Fi on the Pi
+
+| Command | What it does |
+|---|---|
+| `sudo medibot-wifi` | Add a network or change its password. Earlier networks stay saved. |
+| `sudo medibot-wifi --list` | Show saved networks |
+| `sudo medibot-wifi --forget` | Remove a saved network |
+
+Run it from the USB-C connection, because changing Wi-Fi drops a Wi-Fi SSH session. If `netplan apply` fails, the old settings come back.

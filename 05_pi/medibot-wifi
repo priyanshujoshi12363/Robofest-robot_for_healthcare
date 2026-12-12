@@ -2,22 +2,86 @@
 import getpass
 import os
 from pathlib import Path
+import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import time
 
 import yaml
 
+PATH = Path('/etc/netplan/70-medibot-wifi.yaml')
+USAGE = 'Usage: sudo medibot-wifi            add or change a network\n       sudo medibot-wifi --list     show saved networks\n       sudo medibot-wifi --forget   remove a saved network'
 
-def write_config(path, content):
-    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+
+def write_config(content):
+    with tempfile.NamedTemporaryFile(dir=PATH.parent, delete=False) as temporary:
         temporary.write(content)
-    os.replace(temporary.name, path)
+    os.chmod(temporary.name, 0o600)
+    os.replace(temporary.name, PATH)
+
+
+def saved_networks():
+    if not PATH.exists():
+        return {}
+    data = yaml.safe_load(PATH.read_text()) or {}
+    wlan = data.get('network', {}).get('wifis', {}).get('wlan0', {})
+    return dict(wlan.get('access-points') or {})
+
+
+def apply(networks, previous):
+    if networks:
+        write_config(yaml.safe_dump({'network': {'version': 2, 'wifis': {'wlan0': {
+            'optional': True, 'dhcp4': True,
+            'dhcp4-overrides': {'route-metric': 600},
+            'access-points': networks,
+        }}}}).encode())
+    elif PATH.exists():
+        PATH.unlink()
+    try:
+        subprocess.run(['netplan', 'apply'], check=True)
+    except subprocess.CalledProcessError:
+        if previous is None:
+            PATH.unlink(missing_ok=True)
+        else:
+            write_config(previous)
+        subprocess.run(['netplan', 'apply'], check=False)
+        raise SystemExit('Wi-Fi update failed. Restored the previous settings.')
+
+
+def wlan_address(seconds):
+    end = time.time() + seconds
+    while time.time() < end:
+        fields = subprocess.run(['ip', '-4', '-br', 'address', 'show', 'wlan0'], capture_output=True, text=True).stdout.split()
+        if len(fields) >= 3:
+            return fields[2].split('/')[0]
+        time.sleep(1)
+    return None
 
 
 def main():
-    if os.geteuid() != 0 or not sys.stdin.isatty():
+    if os.geteuid() != 0:
+        raise SystemExit('Run with sudo: sudo medibot-wifi')
+    args = sys.argv[1:]
+    networks = saved_networks()
+    previous = PATH.read_bytes() if PATH.exists() else None
+
+    if args == ['--list']:
+        print('\n'.join(networks) if networks else 'No saved networks.')
+        return
+    if not sys.stdin.isatty():
         raise SystemExit('Run sudo medibot-wifi from your Pi terminal.')
+    if args[:1] == ['--forget']:
+        name = args[1] if len(args) > 1 else input('Network name to forget: ')
+        if name not in networks:
+            raise SystemExit('Not saved: %s' % name)
+        del networks[name]
+        apply(networks, previous)
+        print('Forgot %s.' % name)
+        return
+    if args:
+        raise SystemExit(USAGE)
 
     ssid = input('Wi-Fi network name (SSID): ')
     password = getpass.getpass('Wi-Fi password (hidden): ')
@@ -26,24 +90,17 @@ def main():
     if not 8 <= len(password.encode()) <= 63:
         raise SystemExit('Enter a personal Wi-Fi password of 8–63 bytes.')
 
-    path = Path('/etc/netplan/70-medibot-wifi.yaml')
-    previous = path.read_bytes() if path.exists() else None
-    config = {'network': {'version': 2, 'wifis': {'wlan0': {
-        'optional': True, 'dhcp4': True,
-        'dhcp4-overrides': {'route-metric': 600},
-        'access-points': {ssid: {'password': password}},
-    }}}}
-    write_config(path, yaml.safe_dump(config).encode())
-    try:
-        subprocess.run(['netplan', 'apply'], check=True)
-    except subprocess.CalledProcessError:
-        if previous is None:
-            path.unlink()
-        else:
-            write_config(path, previous)
-        subprocess.run(['netplan', 'apply'], check=False)
-        raise SystemExit('Wi-Fi update failed. Restored the previous settings.')
-    print('Saved Wi-Fi settings. Run `ip -br address show wlan0` to check the connection.')
+    networks[ssid] = {'password': password}
+    apply(networks, previous)
+    print('Saved networks: %s' % ', '.join(networks))
+    print('Connecting...')
+    address = wlan_address(30)
+    if address:
+        print('Connected. wlan0 address: %s' % address)
+    else:
+        print('Saved. Not connected yet: the Pi joins as soon as the network is in range.')
+    if shutil.which('avahi-daemon') is None:
+        print('Tip: sudo apt install avahi-daemon  so the PC finds the Pi as %s.local' % socket.gethostname())
 
 
 if __name__ == '__main__':
