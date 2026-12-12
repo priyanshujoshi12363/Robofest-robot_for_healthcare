@@ -36,3 +36,15 @@ Desktop.ini
 03_docs/EQUIPMENT_LIST.md
 03_docs/ORDER_LIST_v12.md
 03_docs/SYSTEM_DESIGN.md
+
+# GitHub keeps only the final design: new CAD, its images, final print zips, Pi code
+03_docs/
+04_ml/
+cad/*.py
+cad/*.FCMacro
+cad/*.pdf
+cad/EQUIPMENT_LIST.md
+cad/MEDIBOT_Floor_Reach_SPLIT_ARMS.FCStd
+cad/MEDIBOT_LEFT_ARM_BEARINGS.FCStd
+cad/MEDIBOT_Floor_Reach_28_STLs.zip
+cad/PETG_Remaining_Chassis_7_STLs.zip
