@@ -4,11 +4,11 @@ Robofest Gujarat 6.0 · Track A: *Robots for Healthcare*
 
 MEDIBOT X1 drives through hospital corridors on its own, finds medicine bottles on the floor, picks them up with one of its two arms and delivers them to the right patient room while avoiding infection zones. It is fully autonomous and parks inside a 30 × 30 × 30 cm box.
 
-![MEDIBOT X1 Floor Reach](02_images/floor_reach/robot_iso.png)
+![MEDIBOT X1 Floor Reach](cad/images/robot_iso.png)
 
 | Front | Top |
 |---|---|
-| ![front](02_images/floor_reach/robot_front.png) | ![top](02_images/floor_reach/robot_top.png) |
+| ![front](cad/images/robot_front.png) | ![top](cad/images/robot_top.png) |
 
 ---
 
@@ -28,7 +28,7 @@ The arm unfolds forward, closes the finger on the bottle, lifts it with the palm
 
 | Grip | Carry |
 |---|---|
-| ![grip](02_images/floor_reach/pick_grip.png) | ![carry](02_images/floor_reach/pick_carry.png) |
+| ![grip](cad/images/pick_grip.png) | ![carry](cad/images/pick_carry.png) |
 
 Joint angles (mechanical, from a straight forward arm): park shoulder +148°, elbow −154°, wrist +6°; ready pose +75° / −115° / +40°. Upper arm 144 mm, forearm 166 mm. Animation: open `cad/anim_floor_reach.FCMacro` in FreeCAD (Macro → Macros → Execute).
 
@@ -36,7 +36,7 @@ Joint angles (mechanical, from a straight forward arm): park shoulder +148°, el
 
 ## The arm
 
-![left arm printed parts](02_images/floor_reach/left_arm_printed_parts.png)
+![left arm printed parts](cad/images/left_arm_printed_parts.png)
 
 Print-optimised version:
 
@@ -45,9 +45,9 @@ Print-optimised version:
 - **Printed bearing pins, snap clips and inner-race shims** instead of loose bolts. The elbow pin is glued into the forearm lug (the elbow servo sits 0.9 mm behind it).
 - Every STL is saved in its best print orientation.
 
-![left arm with pivot pins](02_images/floor_reach/left_arm_with_pivot_pins.png)
+![left arm with pivot pins](cad/images/left_arm_with_pivot_pins.png)
 
-![print parts](02_images/floor_reach/left_arm_print_parts.png)
+![print parts](cad/images/left_arm_print_parts.png)
 
 ---
 
@@ -118,7 +118,7 @@ Full electronics list: `cad/Current_Electronics.txt` and `03_docs/ORDER_LIST_v12
 | Folder | Contents |
 |---|---|
 | `cad/` | Current design: FreeCAD files, print zips, assembly notes, split / pin / bearing scripts, animation |
-| `02_images/` | Renders (`floor_reach/` is the current robot) |
+| `cad/images/` | Photos of the current robot |
 | `03_docs/` | Order list, system design |
 | `04_ml/` | YOLO export |
 | `05_pi/` | Raspberry Pi software and connection tools |

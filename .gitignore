@@ -21,3 +21,10 @@ Desktop.ini
 # Python environments and downloaded model weights (regenerate with 04_ml)
 04_ml/venv/
 04_ml/models/
+
+# Old design renders stay local; main design photos live in cad/images
+02_images/
+
+# Bank / personal paperwork - never on GitHub
+03_docs/*Bank*
+03_docs/*bank*
