@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+import getpass
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+import yaml
+
+
+def write_config(path, content):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
+        temporary.write(content)
+    os.replace(temporary.name, path)
+
+
+def main():
+    if os.geteuid() != 0 or not sys.stdin.isatty():
+        raise SystemExit('Run sudo medibot-wifi from your Pi terminal.')
+
+    ssid = input('Wi-Fi network name (SSID): ')
+    password = getpass.getpass('Wi-Fi password (hidden): ')
+    if not 1 <= len(ssid.encode()) <= 32:
+        raise SystemExit('Enter a Wi-Fi network name of 1–32 bytes.')
+    if not 8 <= len(password.encode()) <= 63:
+        raise SystemExit('Enter a personal Wi-Fi password of 8–63 bytes.')
+
+    path = Path('/etc/netplan/70-medibot-wifi.yaml')
+    previous = path.read_bytes() if path.exists() else None
+    config = {'network': {'version': 2, 'wifis': {'wlan0': {
+        'optional': True, 'dhcp4': True,
+        'dhcp4-overrides': {'route-metric': 600},
+        'access-points': {ssid: {'password': password}},
+    }}}}
+    write_config(path, yaml.safe_dump(config).encode())
+    try:
+        subprocess.run(['netplan', 'apply'], check=True)
+    except subprocess.CalledProcessError:
+        if previous is None:
+            path.unlink()
+        else:
+            write_config(path, previous)
+        subprocess.run(['netplan', 'apply'], check=False)
+        raise SystemExit('Wi-Fi update failed. Restored the previous settings.')
+    print('Saved Wi-Fi settings. Run `ip -br address show wlan0` to check the connection.')
+
+
+if __name__ == '__main__':
+    main()

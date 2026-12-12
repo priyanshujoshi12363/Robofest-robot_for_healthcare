@@ -1,0 +1,62 @@
+# MEDIBOT X1 on Raspberry Pi
+
+The deployed project lives at `/home/ubuntu/medibot` on the Pi. It has two live camera tools. Start with `vision/robot_eye.py` to understand detection and the simulated mission. Start with `tools/cam_stream.py` to check the webcam by itself.
+
+## Project layout
+
+```text
+~/medibot/
+├── vision/robot_eye.py           Object detection and mission preview
+├── tools/cam_stream.py           Raw webcam preview
+├── models/yolov8n_ncnn/          YOLO model files
+├── logs/                        Debug logs and saved camera image
+├── requirements.txt             Pinned Python packages
+├── .gitignore                   Git ignore patterns
+├── arm/  brain/  common/  config/  firmware/  lidar/  link/  maps/  tests/
+├── venv/                        Installed Pi Python environment
+└── README.md
+```
+
+The empty folders reserve places for arm control (`arm/`), the mission runner (`brain/`), shared helpers (`common/`), settings (`config/`), microcontroller code (`firmware/`), LiDAR processing (`lidar/`), Pi-to-controller communications (`link/`), navigation maps (`maps/`), and tests (`tests/`). The current preview runs entirely inside `vision/robot_eye.py`.
+
+## What each file does
+
+| File | Purpose |
+| --- | --- |
+| `vision/robot_eye.py` | Captures webcam frames, runs YOLO, finds QR and ArUco markers, estimates dark-line position, flags red floor regions, and draws the mission preview. |
+| `tools/cam_stream.py` | Opens the same webcam and streams raw video with an FPS overlay. Use this to check capture before testing detection. |
+| `models/yolov8n_ncnn/model.ncnn.param` | Defines the NCNN model graph. The detector loads it at startup. |
+| `models/yolov8n_ncnn/model.ncnn.bin` | Contains the weights used with the model graph. Keep these two files together. |
+| `models/yolov8n_ncnn/metadata.yaml` | Describes the YOLOv8n export, including model input and COCO class names. The preview defines its class-name list in Python. |
+| `requirements.txt` | Pins the Python environment. OpenCV, NumPy, and NCNN are the main packages used by the vision preview. |
+| `.gitignore` | Excludes the virtual environment, debug output, Python caches, and selected model and map patterns. |
+| `logs/cam_stream.log` | Output file from an earlier raw camera run. |
+| `logs/robot_eye.log` | Output file from an earlier vision preview run. |
+| `logs/webcam_test.jpg` | A saved 640 × 480 webcam test frame. |
+
+## Follow the vision code
+
+1. `camera()` opens the configured Sonix USB webcam through V4L2 and requests 640 × 480 MJPEG frames.
+2. `process()` passes each selected frame to `Yolo`. The detector runs a 320 × 320 NCNN model on the CPU, then filters overlapping detections. Generic COCO `bottle` and `cup` detections stand in for medicine bottles.
+3. `red_zone()` estimates how much red appears in the lower half of the frame. `dark_line()` measures the position of dark pixels in the bottom strip. The processing loop checks QR and ArUco markers every third frame.
+4. `Brain.step()` checks the red-zone condition first, then previews `SEARCH → APPROACH → PICK → CARRY → DELIVER`. It estimates distance from apparent bottle height and assumes a 100 mm bottle. Pickup is simulated after eight qualifying checks within about 300 mm and close to the image center.
+5. `Http` serves the annotated view on port 8080. `/reset` resets the simulated mission. The displayed delivery count belongs to the simulation.
+
+The Mirage step currently saves and previews a bottle crop. Label recognition, destination matching, drive, servo motion, and LiDAR integration still need their runtime implementations. During `CARRY` the preview accepts the first visible marker as its simulated delivery location.
+
+## Run a camera check
+
+```bash
+cd ~/medibot
+ls -l /dev/v4l/by-id/
+./venv/bin/python tools/cam_stream.py
+```
+
+Open `http://<pi-ip>:8080` from a device that can reach the Pi. `hostname -I` shows the Pi's addresses. Press `Ctrl+C` in the Pi terminal to stop the preview. Then run the detector with:
+
+```bash
+cd ~/medibot
+./venv/bin/python vision/robot_eye.py
+```
+
+Run one viewer at a time. Both use the same camera and port 8080. If a replacement webcam has a different path, update `CAM` in the viewer you are using. The previews listen on all network interfaces, so run them on a trusted network.

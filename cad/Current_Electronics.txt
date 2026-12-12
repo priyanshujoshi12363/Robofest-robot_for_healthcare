@@ -1,0 +1,19 @@
+MEDIBOT FLOOR REACH — ELECTRONICS IN THE ASSEMBLY
+
+6 MG996R servos — base yaw, shoulder and elbow on each arm
+4 MG90S servos — wrist and gripper on each arm
+4 drive motors — modeled as Vega 12 V gearmotors; project target 200 RPM
+1 Raspberry Pi 5
+1 ESP32-P4
+1 LiDAR unit
+1 Raspberry Pi Camera 3
+2 gripper cameras — assumed size envelopes, exact module unspecified
+8 ultrasonic sensor modules — two per side
+1 RLS08 line sensor
+1 3S3P battery pack
+2 MDD3A motor drivers, PCA9685 servo-control board and buck converters — grouped into one board-space reference in CAD
+
+Hardware references show placement and clearance. The four rims and four tyres are also represented. Wiring, connectors and the two shoulder springs are not modeled here. See Assembly.txt for required spring and gripper hardware. EQUIPMENT_LIST.md is the original v7 reference; the shopping PDF is the supplied procurement list.
+
+PRINT FILES
+The complete ZIP contains all 28 printable parts. The remaining-chassis ZIP contains seven parts. If only the base plate and both arm bases have been printed, also print the nine other parts in each arm ZIP; skip LeftArmBase.stl and RightArmBase.stl. All subset ZIPs overlap the full archive.
