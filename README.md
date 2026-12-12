@@ -102,6 +102,16 @@ Details: [`cad/Assembly.txt`](cad/Assembly.txt) · [`cad/Current_Electronics.txt
 
 ---
 
+## Wiring
+
+Full pin map: [`06_electronics/PIN_MAP.md`](06_electronics/PIN_MAP.md) · firmware pins: [`06_electronics/esp32/pins.h`](06_electronics/esp32/pins.h)
+
+![signal wiring](06_electronics/wiring_signals.png)
+
+![power wiring](06_electronics/wiring_power.png)
+
+---
+
 ## Raspberry Pi code
 
 [`05_pi/`](05_pi) runs on the Pi (Ubuntu Server 24.04) at `/home/ubuntu/medibot`.
