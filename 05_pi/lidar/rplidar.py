@@ -33,24 +33,35 @@ class RPLidar:
         self.ser.write(SYNC + bytes([c]))
 
     def _descriptor(self):
-        d = self.ser.read(7)
-        if len(d) != 7 or d[:2] != b"\xa5\x5a":
-            raise RuntimeError("RPLIDAR: bad response descriptor %r" % d)
-        return d[2] | (d[3] << 8) | ((d[5] & 0x3F) << 16)
+        t0 = time.monotonic()
+        prev = b""
+        while time.monotonic() - t0 < 2.0:
+            b = self.ser.read(1)
+            if not b:
+                continue
+            if prev == b"\xa5" and b == b"\x5a":
+                d = b"\xa5\x5a" + self.ser.read(5)
+                if len(d) == 7:
+                    return d[2] | (d[3] << 8) | ((d[5] & 0x3F) << 16)
+            prev = b
+        raise RuntimeError("RPLIDAR: no response descriptor")
+
+    def _quiet(self):
+        self.ser.dtr = False
+        time.sleep(0.6)
+        self._cmd(CMD_STOP)
+        time.sleep(0.05)
+        self.ser.reset_input_buffer()
 
     def health(self):
-        self.ser.reset_input_buffer()
+        self._quiet()
         self._cmd(CMD_HEALTH)
         n = self._descriptor()
         status, err = struct.unpack("<BH", self.ser.read(n))
         return {0: "good", 1: "warning", 2: "error"}.get(status, "?"), err
 
     def start(self):
-        self.ser.dtr = False
-        time.sleep(0.5)
-        self._cmd(CMD_STOP)
-        time.sleep(0.05)
-        self.ser.reset_input_buffer()
+        self._quiet()
         self._cmd(CMD_SCAN)
         self._descriptor()
         self.running = True
