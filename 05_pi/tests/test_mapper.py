@@ -62,6 +62,34 @@ def main():
         m.scans, worst, heading_err, 1000 * t / len(trajectory())))
     ok = m.scans == len(trajectory()) and worst < 80 and heading_err < 2.0
     print("PASS" if ok else "FAIL")
+    return ok and person_test()
+
+
+def person_test():
+    rng = np.random.default_rng(2)
+    m = Mapper(size_m=10.0)
+    pose = (-1200.0, -800.0, 0.0)
+    for _ in range(15):
+        m.update(*cast(pose, rng))
+    spot = np.array([[800.0, 0.0]])
+    cell = m.to_cell(spot).round().astype(int)[0]
+    win = lambda: m.L[cell[1] - 1:cell[1] + 2, cell[0] - 1:cell[0] + 2]
+    before = win().max()
+    person = [((-420, -820), (-380, -780)), ((-420, -780), (-380, -820))]
+    WALLS.extend(person)
+    m.update(*cast(pose, rng))
+    seen = win().max()
+    for _ in person:
+        WALLS.pop()
+    cleared = None
+    for k in range(1, 20):
+        m.update(*cast(pose, rng))
+        if win().max() < -0.5:
+            cleared = k
+            break
+    ok = before < -0.5 and seen > 0.5 and cleared is not None and cleared <= 10
+    print("person test: clear %.1f -> person %.1f after 1 scan -> clear again after %s scans  %s" % (
+        before, seen, cleared, "PASS" if ok else "FAIL"))
     return ok
 
 

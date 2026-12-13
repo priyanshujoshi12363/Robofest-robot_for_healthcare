@@ -3,7 +3,7 @@ import math
 import cv2
 import numpy as np
 
-L_OCC, L_FREE, L_MAX = 0.9, 0.35, 6.0
+L_OCC, L_FREE, L_MAX = 1.2, 0.45, 3.5
 
 
 class Mapper:
@@ -17,6 +17,7 @@ class Mapper:
         self.min_mm, self.max_mm = min_mm, max_mm
         self.scans = 0
         self.score = 0.0
+        self.live = np.zeros((0, 2))
 
     def to_cell(self, xy):
         c = self.n // 2
@@ -69,17 +70,28 @@ class Mapper:
     def integrate(self, pts):
         world = self.transform(pts, self.pose)
         cells = self.to_cell(world)
-        robot = self.to_cell(self.pose[None, :2])[0]
+        robot = tuple(int(v) for v in self.to_cell(self.pose[None, :2])[0].round())
         free = np.zeros(self.L.shape, np.uint8)
-        poly = np.vstack([robot, cells]).round().astype(np.int32)
-        cv2.fillPoly(free, [poly], 1)
-        hit = np.zeros(self.L.shape, np.uint8)
         ci = cells.round().astype(np.int32)
+        ang = np.arctan2(pts[:, 1], pts[:, 0])
+        gap = np.diff(np.append(ang, ang[0] + 2 * np.pi))
+        nxt = np.roll(ci, -1, axis=0)
+        rob = np.array(robot, np.int32)
+        r = np.hypot(pts[:, 0], pts[:, 1])
+        close = (gap < np.radians(3.5)) & (np.abs(np.roll(r, -1) - r) < 0.12 * r + 60.0)
+        tris = [np.array([rob, ci[i], nxt[i]]) for i in np.nonzero(close)[0]]
+        if tris:
+            cv2.fillPoly(free, tris, 1)
+        for x, y in ci:
+            cv2.line(free, robot, (int(x), int(y)), 1, 1)
+        hit = np.zeros(self.L.shape, np.uint8)
         ok = (ci[:, 0] >= 0) & (ci[:, 0] < self.n) & (ci[:, 1] >= 0) & (ci[:, 1] < self.n)
         hit[ci[ok, 1], ci[ok, 0]] = 1
-        self.L[free.astype(bool) & ~hit.astype(bool)] -= L_FREE
-        self.L[hit.astype(bool)] += L_OCC
+        hit = hit.astype(bool)
+        self.L[free.astype(bool) & ~hit] -= L_FREE
+        self.L[hit] = np.maximum(self.L[hit], 0.0) + L_OCC
         np.clip(self.L, -L_MAX, L_MAX, out=self.L)
+        self.live = world
 
     def update(self, angles, ranges):
         pts = self.points(np.asarray(angles), np.asarray(ranges))
@@ -98,17 +110,16 @@ class Mapper:
         return True
 
     def image(self, scale=1):
-        img = np.full(self.L.shape, 128, np.uint8)
-        img[self.L < -0.5] = 255
-        img[self.L > 0.5] = 0
-        img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+        img = cv2.cvtColor(self.wall_view(), cv2.COLOR_GRAY2BGR)
         if len(self.path) > 1:
             pc = self.to_cell(np.array(self.path)[:, :2]).round().astype(np.int32)
             cv2.polylines(img, [pc], False, (255, 140, 0), 1)
         r = self.to_cell(self.pose[None, :2])[0].round().astype(int)
         tip = r + np.array([12 * math.cos(self.pose[2]), -12 * math.sin(self.pose[2])]).round().astype(int)
-        cv2.circle(img, tuple(int(v) for v in r), 5, (0, 0, 255), -1)
-        cv2.line(img, tuple(int(v) for v in r), tuple(int(v) for v in tip), (0, 0, 255), 2)
+        for x, y in self.to_cell(self.live).round().astype(int):
+            cv2.circle(img, (int(x), int(y)), 1, (40, 40, 230), -1)
+        cv2.circle(img, tuple(int(v) for v in r), 5, (0, 160, 0), -1)
+        cv2.line(img, tuple(int(v) for v in r), tuple(int(v) for v in tip), (0, 160, 0), 2)
         known = np.argwhere(np.abs(self.L) > 0.3)
         if len(known):
             (y0, x0), (y1, x1) = known.min(0) - 40, known.max(0) + 40
@@ -116,6 +127,13 @@ class Mapper:
             img = img[y0:y1, x0:x1]
         if scale != 1:
             img = cv2.resize(img, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST)
+        return img
+
+    def wall_view(self):
+        img = np.full(self.L.shape, 128, np.uint8)
+        img[self.L < -0.5] = 255
+        occ = (self.L > 0.5).astype(np.uint8)
+        img[cv2.dilate(occ, np.ones((2, 2), np.uint8)) > 0] = 0
         return img
 
     def save(self, stem):
