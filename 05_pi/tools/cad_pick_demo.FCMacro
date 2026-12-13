@@ -1,0 +1,117 @@
+import math
+import os
+import sys
+import time
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+
+ROOT = os.environ.get("MEDIBOT_PI", "D:/robo_fest/05_pi")
+sys.path.insert(0, ROOT)
+for m in [k for k in sys.modules if k.startswith("arm")]:
+    del sys.modules[m]
+
+from arm.kinematics import ELBOW, PARK, READY, SHOULDER, WRIST, Arm, plan_pick, plan_place
+
+CAD = "D:/robo_fest/cad/MEDIBOT_Floor_Reach_With_Electronics.FCStd"
+DT = 0.02
+DIA, BOT_H, GROUND = 40.0, 124.0, -5.0
+PICK = {"L": (380.0, -88.0), "R": (380.0, 88.0)}
+DROP = {"L": (330.0, -150.0), "R": (330.0, 150.0)}
+V = App.Vector
+GROUPS = {"yaw": ["YawShoulder", "ShoulderMG996R"], "sh": ["UpperHorn", "UpperIdler", "UpperSpacer1", "UpperSpacer2", "ElbowMG996R"],
+          "el": ["Forearm", "WristMG90S", "GripperMG90S", "CableDrum"], "wr": ["VThumbPalm", "Camera"], "fi": ["CableFinger"]}
+SIDE = {"L": dict(prefix="Left", x=62.0, finger=(75.0, 75.0), sgn=1), "R": dict(prefix="Right", x=238.0, finger=(225.0, 75.0), sgn=-1)}
+
+for n in list(App.listDocuments()):
+    App.closeDocument(n)
+d = App.openDocument(CAD)
+Gui.setActiveDocument(d.Name)
+view = Gui.getDocument(d.Name).activeView()
+obj = {o.Label: o for o in d.Objects}
+P0 = {o.Label: App.Placement(o.Placement) for o in d.Objects if hasattr(o, "Placement")}
+
+
+def pitch(a, deg):
+    return App.Placement(V(0, a[0], a[1]), App.Rotation(V(-1, 0, 0), deg)).multiply(App.Placement(V(0, -a[0], -a[1]), App.Rotation()))
+
+
+def chain(side, q, finger):
+    s = SIDE[side]
+    x = s["x"]
+    yaw = App.Placement(V(x, 150.0, 0), App.Rotation(V(0, 0, 1), s["sgn"] * q["yaw"])).multiply(App.Placement(V(-x, -150.0, 0), App.Rotation()))
+    tsh = yaw.multiply(pitch(SHOULDER, q["sh"] - PARK["sh"]))
+    tel = tsh.multiply(pitch(ELBOW, q["el"] - PARK["el"]))
+    twr = tel.multiply(pitch(WRIST, q["wr"] - PARK["wr"]))
+    fx, fy = s["finger"]
+    tfi = twr.multiply(App.Placement(V(fx, fy, 0), App.Rotation(V(0, 0, 1), s["sgn"] * finger)).multiply(App.Placement(V(-fx, -fy, 0), App.Rotation())))
+    return {"yaw": yaw, "sh": tsh, "el": tel, "wr": twr, "fi": tfi}
+
+
+state = {"L": dict(PARK), "R": dict(PARK)}
+fing = {"L": 0.0, "R": 0.0}
+held = {"side": None, "rel": None}
+bottle = d.addObject("Part::Feature", "Medicine_Bottle")
+bottle.Shape = Part.makeCylinder(DIA / 2, 100).fuse(Part.makeCylinder(12, 24, V(0, 0, 100)))
+bottle.ViewObject.ShapeColor = (0.95, 0.55, 0.1)
+floor = d.addObject("Part::Box", "Floor")
+floor.Length, floor.Width, floor.Height = 700, 700, 1
+floor.Placement.Base = V(-200, -400, GROUND - 1)
+floor.ViewObject.ShapeColor = (0.82, 0.86, 0.82)
+floor.ViewObject.Transparency = 35
+drop_mark = d.addObject("Part::Feature", "Drop_Spot")
+drop_mark.ViewObject.ShapeColor = (0.2, 0.6, 1.0)
+
+
+def apply():
+    for side in "LR":
+        T = chain(side, state[side], fing[side])
+        for g, names in GROUPS.items():
+            for nm in names:
+                lab = SIDE[side]["prefix"] + nm
+                if lab in obj:
+                    obj[lab].Placement = T[g].multiply(P0[lab])
+    if held["side"]:
+        bottle.Placement = chain(held["side"], state[held["side"]], fing[held["side"]])["wr"].multiply(held["rel"])
+    Gui.updateGui()
+    time.sleep(DT)
+
+
+def go(side, wp):
+    a, f0 = dict(state[side]), fing[side]
+    n = max(6, int(wp.ms / 40))
+    for i in range(1, n + 1):
+        t = i / float(n)
+        t = t * t * (3 - 2 * t)
+        state[side] = {k: a[k] + t * (wp.q[k] - a[k]) for k in a}
+        fing[side] = f0 + t * (wp.finger - f0)
+        apply()
+    if wp.name == "grip":
+        held["side"] = side
+        held["rel"] = chain(side, state[side], fing[side])["wr"].inverse().multiply(bottle.Placement)
+    if wp.name == "release":
+        held["side"] = None
+
+
+view.viewIsometric()
+apply()
+view.fitAll()
+for side in "LR":
+    arm = Arm(side)
+    bottle.Placement = App.Placement(V(*arm.robot_to_cad((PICK[side][0], PICK[side][1], 0.0))), App.Rotation())
+    dx, dy, _ = arm.robot_to_cad((DROP[side][0], DROP[side][1], 0.0))
+    drop_mark.Shape = Part.makeCylinder(DIA / 2 + 6, 1.5, V(dx, dy, GROUND))
+    apply()
+    time.sleep(0.5)
+    pick = plan_pick(arm, PICK[side], DIA, BOT_H, start=state[side])
+    for wp in pick:
+        go(side, wp)
+    for wp in plan_place(arm, DROP[side], DIA, BOT_H, start=state[side]):
+        go(side, wp)
+
+    class W:
+        name, q, finger, ms = "park", PARK, 0.0, 1200
+    go(side, W)
+    time.sleep(0.5)
+App.Console.PrintMessage("MEDIBOT pick demo done\n")

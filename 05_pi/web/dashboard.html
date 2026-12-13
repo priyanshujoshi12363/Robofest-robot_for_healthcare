@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MEDIBOT X1 mission</title>
+<style>
+:root{--bg:#0d1117;--card:#161b22;--line:#30363d;--fg:#e6edf3;--dim:#8b949e;--ok:#3fb950;--bad:#f85149;--warn:#d29922;--blue:#58a6ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,Segoe UI,sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:18px;margin:0}.tag{padding:2px 10px;border-radius:99px;background:#21262d;font-size:12px}
+button{border:0;border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer;color:#fff}
+.go{background:#238636}.stop{background:#da3633}.reset{background:#30363d}
+main{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(320px,1fr);gap:12px;padding:12px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.card h2{margin:0 0 8px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+img,canvas{width:100%;border-radius:8px;background:#000;display:block}
+.big{font-size:26px;font-weight:700}.why{color:#c9d1d9;min-height:2.6em;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.kv{background:#0d1117;border:1px solid var(--line);border-radius:8px;padding:8px}.kv b{display:block;font-size:11px;color:var(--dim);font-weight:500;margin-bottom:3px}
+.arm{font-size:18px;font-weight:700}.empty{color:var(--dim)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:3px 4px;border-bottom:1px solid #21262d;vertical-align:top}
+td:first-child{color:var(--dim);white-space:nowrap;width:1%}
+.legend span{display:inline-block;margin-right:12px;font-size:12px;color:var(--dim)}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+</style></head><body>
+<header><h1>MEDIBOT X1 &mdash; mission control</h1><span class="tag" id="mode">…</span><span class="tag" id="clock">t = 0 s</span>
+<span style="flex:1"></span><button class="go" onclick="post('start')">START</button><button class="stop" onclick="post('stop')">STOP</button><button class="reset" onclick="post('reset')">RESET</button></header>
+<main>
+<div style="display:flex;flex-direction:column;gap:12px">
+ <div class="card"><h2>Front camera (what the robot sees)</h2><img id="cam" alt="camera"></div>
+ <div class="card"><h2>Mission</h2><div class="big" id="state">IDLE</div><div class="why" id="why"></div>
+  <div class="grid">
+   <div class="kv"><b>Driving mode</b><span id="nav" class="arm"></span></div>
+   <div class="kv"><b>Arm L carries</b><span id="armL" class="arm"></span></div>
+   <div class="kv"><b>Arm R carries</b><span id="armR" class="arm"></span></div>
+   <div class="kv"><b>Delivered</b><span id="deliv" class="arm"></span></div>
+   <div class="kv"><b>Zone detours</b><span id="det" class="arm"></span></div>
+   <div class="kv"><b>LiDAR clear ahead</b><span id="clear" class="arm"></span></div>
+  </div></div>
+</div>
+<div style="display:flex;flex-direction:column;gap:12px">
+ <div class="card"><h2>Map (robot start = origin)</h2><canvas id="map" width="760" height="760"></canvas>
+  <div class="legend" style="margin-top:6px"><span><i style="background:#444"></i>line</span><span><i style="background:#f85149"></i>zone (seen)</span><span><i style="background:#7a1f1f"></i>zone (truth)</span><span><i style="background:#58a6ff"></i>LiDAR</span><span><i style="background:#3fb950"></i>bottle seen</span><span><i style="background:#f0883e"></i>bottle (truth)</span><span><i style="background:#d2a8ff"></i>room marker</span><span><i style="background:#e3b341"></i>path driven</span></div></div>
+ <div class="card"><h2>Sensors</h2><table id="sens"></table></div>
+ <div class="card"><h2>Event log</h2><table id="log"></table></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+async function post(p){await fetch('/api/'+p,{method:'POST'});}
+const cv=$('map'),cx=cv.getContext('2d');
+function draw(s){
+ const W=cv.width,H=cv.height;cx.fillStyle='#0b0f14';cx.fillRect(0,0,W,H);
+ let pts=[[s.pose.x,s.pose.y]];
+ if(s.truth){s.truth.walls.forEach(w=>pts.push(...w));}
+ s.lidar.forEach(p=>pts.push(p));
+ let xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+ let x0=Math.min(...xs)-300,x1=Math.max(...xs)+300,y0=Math.min(...ys)-300,y1=Math.max(...ys)+300;
+ const sc=Math.min(W/(x1-x0),H/(y1-y0));const ox=(W-(x1-x0)*sc)/2,oy=(H-(y1-y0)*sc)/2;
+ const P=(x,y)=>[ox+(x-x0)*sc,H-(oy+(y-y0)*sc)];
+ const poly=(a,close)=>{cx.beginPath();a.forEach((p,i)=>{const q=P(p[0],p[1]);i?cx.lineTo(...q):cx.moveTo(...q)});if(close)cx.closePath();};
+ if(s.truth){
+  cx.strokeStyle='#30363d';cx.lineWidth=4;s.truth.walls.forEach(w=>{poly(w);cx.stroke();});
+  cx.fillStyle='#7a1f1f';s.truth.zones.forEach(z=>{poly(z,1);cx.fill();});
+  cx.strokeStyle='#555';cx.lineWidth=Math.max(2,25*sc);poly(s.truth.line);cx.stroke();
+  s.truth.markers.forEach(m=>{const q=P(...m.xy);cx.fillStyle='#d2a8ff';cx.fillRect(q[0]-7,q[1]-7,14,14);cx.fillStyle='#fff';cx.font='12px sans-serif';cx.fillText('room '+m.room,q[0]+9,q[1]+4);});
+  s.truth.bottles.forEach(b=>{if(b.picked&&!b.dropped)return;const q=P(...b.xy);cx.beginPath();cx.arc(q[0],q[1],Math.max(4,20*sc),0,7);cx.fillStyle=b.dropped?'#238636':'#f0883e';cx.fill();cx.fillStyle='#ddd';cx.font='11px sans-serif';cx.fillText((b.dropped?'delivered ':'')+b.room,q[0]+8,q[1]-6);});
+ }
+ cx.strokeStyle='#f85149';cx.fillStyle='rgba(248,81,73,.25)';cx.lineWidth=2;s.zones.forEach(z=>{poly(z,1);cx.fill();cx.stroke();});
+ cx.strokeStyle='#e3b341';cx.lineWidth=2;if(s.trail.length>1){poly(s.trail);cx.stroke();}
+ cx.fillStyle='#58a6ff';s.lidar.forEach(p=>{const q=P(...p);cx.fillRect(q[0]-1,q[1]-1,2.5,2.5);});
+ s.tracks.forEach(t=>{const q=P(t.x,t.y);cx.strokeStyle='#3fb950';cx.lineWidth=2;cx.beginPath();cx.arc(q[0],q[1],9,0,7);cx.stroke();});
+ const r=P(s.pose.x,s.pose.y),th=-s.pose.th_deg*Math.PI/180;
+ cx.save();cx.translate(...r);cx.rotate(th);const L=270*sc,Wd=280*sc;
+ cx.fillStyle='rgba(88,166,255,.35)';cx.strokeStyle='#58a6ff';cx.lineWidth=2;cx.fillRect(-145*sc,-Wd/2,L,Wd);cx.strokeRect(-145*sc,-Wd/2,L,Wd);
+ cx.beginPath();cx.moveTo(125*sc+8,0);cx.lineTo(125*sc-6,-8);cx.lineTo(125*sc-6,8);cx.fillStyle='#fff';cx.fill();cx.restore();
+}
+function arm(v){return v?('<span>room '+v+'</span>'):'<span class="empty">empty</span>';}
+async function tick(){try{
+ const s=await (await fetch('/api/state')).json();
+ $('mode').textContent=s.mode==='SIM'?'SIMULATION':'REAL ROBOT';$('clock').textContent='t = '+s.t+' s';
+ $('state').textContent=s.state;$('state').style.color=s.state==='STOPPED'?'var(--bad)':s.state==='RUN'?'var(--ok)':'var(--blue)';
+ $('why').textContent=s.why;$('nav').textContent=s.nav_mode;$('nav').style.color=s.nav_mode==='DETOUR'||s.nav_mode==='BLOCKED'?'var(--warn)':'';
+ $('armL').innerHTML=arm(s.carry.L);$('armR').innerHTML=arm(s.carry.R);
+ $('deliv').textContent=s.delivered.length+(s.delivered.length?' ('+s.delivered.map(d=>d.room).join(', ')+')':'');
+ $('det').textContent=s.detours;$('clear').textContent=s.front_clear==null?'—':s.front_clear+' mm';
+ const ln=s.lanes||{};const t=s.tel||{};
+ $('sens').innerHTML=[['line sensor',(t.line_bits||0).toString(2).padStart(8,'0')+(t.line_seen?'  (on line)':'  (no line)')],
+  ['camera lanes',(ln.mode||'—')+(ln.offset_mm!=null?'  offset '+Math.round(ln.offset_mm)+' mm':'')],
+  ['bottles in view',s.bottles_seen],['room markers',s.markers.join(', ')||'—'],['tracked bottles',s.tracks.length],
+  ['pose (odometry)',s.pose.x+', '+s.pose.y+' mm, '+s.pose.th_deg+'°'],['battery',(t.battery_v||0).toFixed(1)+' V'],['E-stop',t.estop?'PRESSED':'ok']]
+  .map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>').join('');
+ $('log').innerHTML=s.log.slice().reverse().map(e=>'<tr><td>'+e[0]+' s</td><td>'+e[2]+'</td></tr>').join('');
+ draw(s);
+}catch(e){$('state').textContent='dashboard offline';}}
+setInterval(tick,250);tick();window.addEventListener("load",()=>{$("cam").src="/stream";});
+</script></body></html>
