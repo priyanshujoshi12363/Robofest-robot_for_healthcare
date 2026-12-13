@@ -24,6 +24,7 @@ class State:
     lock = threading.Lock()
     hz = 0.0
     rejected = 0
+    waiting = "starting"
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -43,6 +44,9 @@ class Handler(BaseHTTPRequestHandler):
                 img = State.mapper.image(scale=2)
             self.send(cv2.imencode(".png", img)[1].tobytes(), "image/png")
         elif self.path.startswith("/status"):
+            if State.waiting:
+                self.send(State.waiting.encode(), "text/plain")
+                return
             m = State.mapper
             p = m.pose
             txt = "scans %d  rejected %d  %.1f Hz  match %.2f  pose x %.0f y %.0f mm  heading %.0f deg" % (
@@ -58,10 +62,17 @@ def main():
     out.parent.mkdir(exist_ok=True)
     server = ThreadingHTTPServer(("0.0.0.0", port), Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    lid = RPLidar()
+    print("live map: http://<pi-address>:%d   Ctrl+C to stop and save" % port)
+    while True:
+        try:
+            lid = RPLidar()
+            break
+        except Exception as e:
+            State.waiting = "WAITING FOR LIDAR: %s" % e
+            time.sleep(1.0)
+    State.waiting = ""
     print("health:", lid.health())
     lid.start()
-    print("live map: http://<pi-address>:%d   Ctrl+C to stop and save" % port)
     seen, t_last, saved = 0.0, time.monotonic(), time.monotonic()
     try:
         while True:
