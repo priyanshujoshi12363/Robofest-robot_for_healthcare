@@ -10,8 +10,8 @@ NO LONGER USED: CableDrum, the cord, the rubber band. The old GripperMG90S slot 
 
 ASSEMBLY
   1  Put Finger_v2 into the palm slot, line up the pivot holes.
-  2  From below push Pin_FingerPivot_10mm through the lower lug into the finger, glue only the head to the lug.
-  3  Drop FingerDriver in from the top: hex end down, through the 7.5 mm hole, into the finger hex socket.
+  2  Drop FingerDriver in from the top: thin shaft first, through the 7.5 mm hole, through the finger, into the lower lug hole.
+  3  Turn it until the hex drops into the finger hex socket. The driver is now the finger pivot shaft (no separate pin).
   4  Fit the single-arm MG90S horn on the gripper MG90S shaft with its center screw. Head of the screw faces away from the servo.
   5  Set the servo shaft-down so the horn arm drops into the FingerDriver slot.
   6  Hook ServoHolder over the palm crossbar, servo ears on its pads, 2 MG90S ear screws (+ printed M2 washers).
