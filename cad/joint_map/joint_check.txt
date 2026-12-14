@@ -1,0 +1,7 @@
+1 Base MG996R -> ArmBase: 4 ear pins, ear on the hi side, ear 2.50 mm
+4 Shoulder MG996R -> Turntable wall: 4 ear pins, ear on the hi side, ear 2.50 mm
+  9 Elbow MG996R -> Forearm: hole 238.9 175.9 too close to the motor body for a cap -> glue the pin
+9 Elbow MG996R -> Forearm: 4 ear pins, ear on the hi side, ear 2.50 mm
+12 Wrist MG90S: ear on the lo side, 2.50 mm
+fastener check: 58 items, all clear
+DONE

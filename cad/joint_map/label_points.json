@@ -1,0 +1,162 @@
+{
+ "V0_left_arm_all": {
+  "size": [
+   4860,
+   2430
+  ],
+  "labels": {
+   "1 Base MG996R -> ArmBase": [
+    2427,
+    1563
+   ],
+   "2 ArmBase -> BasePlate (done)": [
+    2451,
+    1707
+   ],
+   "3 Base motor centre": [
+    2475,
+    1413
+   ],
+   "4 Shoulder MG996R -> Turntable wall": [
+    2457,
+    1314
+   ],
+   "5 Shoulder motor centre": [
+    2613,
+    1347
+   ],
+   "6 Shoulder pivot": [
+    2355,
+    1200
+   ],
+   "7 Upper arm spacers": [
+    3051,
+    798
+   ],
+   "8 Elbow motor centre": [
+    3189,
+    600
+   ],
+   "9 Elbow MG996R -> Forearm": [
+    3048,
+    555
+   ],
+   "10 Elbow pivot": [
+    2925,
+    447
+   ],
+   "11 Forearm A + B": [
+    2583,
+    789
+   ],
+   "12 Wrist MG90S -> Forearm": [
+    2235,
+    1077
+   ],
+   "13 Wrist motor centre": [
+    2352,
+    1110
+   ],
+   "14 Wrist pivot": [
+    2178,
+    1011
+   ],
+   "15 Gripper MG90S -> ServoHolder": [
+    2157,
+    1068
+   ]
+  }
+ },
+ "V1_base_turntable": {
+  "size": [
+   4860,
+   2430
+  ],
+  "labels": {
+   "1 Base MG996R -> ArmBase": [
+    2427,
+    1563
+   ],
+   "2 ArmBase -> BasePlate (done)": [
+    2451,
+    1707
+   ],
+   "3 Base motor centre": [
+    2475,
+    1413
+   ],
+   "4 Shoulder MG996R -> Turntable wall": [
+    2457,
+    1314
+   ]
+  }
+ },
+ "V2_shoulder_upper": {
+  "size": [
+   4860,
+   2430
+  ],
+  "labels": {
+   "5 Shoulder motor centre": [
+    2613,
+    1362
+   ],
+   "6 Shoulder pivot": [
+    2355,
+    1212
+   ],
+   "7 Upper arm spacers": [
+    3054,
+    810
+   ]
+  }
+ },
+ "V3_elbow_forearm": {
+  "size": [
+   4860,
+   2430
+  ],
+  "labels": {
+   "8 Elbow motor centre": [
+    3195,
+    609
+   ],
+   "9 Elbow MG996R -> Forearm": [
+    3051,
+    564
+   ],
+   "10 Elbow pivot": [
+    2928,
+    456
+   ],
+   "11 Forearm A + B": [
+    2586,
+    801
+   ]
+  }
+ },
+ "V4_wrist_gripper": {
+  "size": [
+   4860,
+   2430
+  ],
+  "labels": {
+   "12 Wrist MG90S -> Forearm": [
+    2232,
+    1089
+   ],
+   "13 Wrist motor centre": [
+    2349,
+    1122
+   ],
+   "14 Wrist pivot": [
+    2175,
+    1023
+   ],
+   "15 Gripper MG90S -> ServoHolder": [
+    2154,
+    1080
+   ]
+  }
+ }
+}
