@@ -1,20 +1,5 @@
-LeftYawShoulder_v2: center screw hole 3.4 through a 2.5 mm floor, 9.2 mm head pocket; 5 horn-screw holes counterbored 5.2 mm to a 2.5 mm floor; 3 holes under the motor wall left as they were; thinnest wall between pockets 1.3 mm; valid True, solids 1, volume 25.8 -> 25.6 cm3
-RightYawShoulder_v2: center screw hole 3.4 through a 2.5 mm floor, 9.2 mm head pocket; 5 horn-screw holes counterbored 5.2 mm to a 2.5 mm floor; 3 holes under the motor wall left as they were; thinnest wall between pockets 1.3 mm; valid True, solids 1, volume 25.8 -> 25.6 cm3
-Pin_ServoEar_9mm: shank 3.15 mm in 3.3-3.4 holes, 9.0 mm long, print 24 - MG996R ears (4 mm plate + 2.5 mm ear + cap)
-Pin_ForearmJoin_27mm: shank 3.15 mm in 3.3-3.4 holes, 26.6 mm long, print 6 - join Forearm A to Forearm B (24.3 mm through both + cap)
-TieRod_UpperSpacer: 2.6 mm rod through Horn + Spacer (2.7 core) + Idler, 62.7 mm, print 4, cap glued on the far side
-Caps: 6 mm OD, 2 mm thick, 3.0 mm bore (press + a drop of CA glue on the pin end), 2.5 mm bore version for the tie rods
-Washers: center screw 3.4/8.6/1.0 (fits inside the 9.2 pocket), M2 2.4/5.2/0.8, M3 3.4/7.2/1.2
-  Left finger pin tip ends 0.3 mm above the finger bottom
-  Right finger pin tip ends 0.3 mm above the finger bottom
-  clearance Left finger pin head       clear
-  clearance Left forearm pin head 209  clear
-  clearance Left forearm pin cap 209   clear
-  clearance Left forearm pin head 157  clear
-  clearance Left forearm pin cap 157   clear
-  clearance Right finger pin head      clear
-  clearance Right forearm pin head 209 clear
-  clearance Right forearm pin cap 209  clear
-  clearance Right forearm pin head 157 clear
-  clearance Right forearm pin cap 157  clear
+forearm joint at y 209 checked
+forearm joint at y 157 checked
+forearm pin: shank 3.15 mm x 28.0 mm, head 9 x 2.5 mm; cap 9 mm OD x 4 mm, 3.0 bore, 3.7 mm grip on the pin
+base horn screw washer: 6.2 OD (drops into the 6.6 main hole), 3.3 ID, 1.2 thick
 DONE

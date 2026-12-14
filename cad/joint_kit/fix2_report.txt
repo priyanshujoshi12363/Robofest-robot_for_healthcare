@@ -1,5 +1,0 @@
-forearm joint at y 209 checked
-forearm joint at y 157 checked
-forearm pin: shank 3.15 mm x 28.0 mm, head 9 x 2.5 mm; cap 9 mm OD x 4 mm, 3.0 bore, 3.7 mm grip on the pin
-base horn screw washer: 6.2 OD (drops into the 6.6 main hole), 3.3 ID, 1.2 thick
-DONE
