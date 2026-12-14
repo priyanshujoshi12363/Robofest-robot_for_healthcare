@@ -1,0 +1,20 @@
+MEDIBOT fit check - holes measured in YOUR printed STL files, parts measured in the new STL files
+3D printers make holes ~0.2 mm smaller and pins ~0.1 mm bigger, so every pin has 0.3-0.4 mm gap on paper.
+
+JOINT                         HOLE (your print)        NEW PART                          GAP     GRIP
+Motor ears base/shoulder/elbow  plate 3.3, MG996R ear 4.5  Pin_ServoEar 2.9, head 7.0         0.40    ear 2.5 + plate 4 = 6.5, pin 10 -> 3.5 into cap (3.0)
+  caps                          -                         Cap_ServoEar 6.0 x 3.0, bore 2.9   press + CA glue
+Forearm A + B                   3.4                       Pin_ForearmJoin 3.0, head 9.0      0.40    24.3 through, pin 28 -> 3.7 into cap (4.0)
+  caps                          -                         Cap 9.0 x 4.0, bore 3.0            press + CA glue
+Upper arm spacers               spacer 2.7, plates 3.4    TieRod 2.3, head 7.0               0.40    60.4 through, rod 63.7 -> 3.3 into cap (3.0)
+  caps                          -                         Cap_TieRod 7.0 x 3.0, bore 2.3     press + CA glue
+Wrist MG90S ears                2.2                       Pin_M2_7mm 1.8, head 5.0           0.40    ear 2.5 + plate 4 = 6.5, pin 6.5, glued
+Gripper MG90S ears              holder 2.2                Pin_M2_10mm 1.8 + Cap_M2 4.0 x 2.5 0.40    ear 2.5 + pad 3 = 5.5, pin 9.5 -> 4 into cap
+Base motor centre               main hole 6.6             Washer_HornScrew_Small 5.9 / 3.3   0.70    M3 screw 3.0 in 3.3
+Gripper finger hex              finger socket 6.5 AF      FingerDriver hex 6.0 AF            0.50
+Gripper driver bearing          palm hole 7.7             FingerDriver 7.0                   0.70
+Gripper driver shaft            finger + lug 3.4          FingerDriver tip 2.9               0.50
+ServoHolder on palm bar         bar 6.0 deep              lips 0.5 mm clear front and back
+
+CAD collision check: 58 joining parts per arm, all clear. Gripper clear at finger -8..+18 deg and over 36 arm poses.
+NOT CHECKABLE IN CAD: the MG90S horn in the FingerDriver slot (slot 17.5 long, 8.2 wide at hub, 6.0 at tip) - test the driver first.
