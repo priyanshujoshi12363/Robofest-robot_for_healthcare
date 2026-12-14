@@ -1,0 +1,28 @@
+MEDIBOT GRIPPER v2 - direct drive, no cord, no rubber band
+
+PRINT (per arm, Left and Right files are mirror images)
+  Finger_v2      reprint, PETG/PLA 100 % infill near the pivot (or 5 walls), flat side down
+  Palm_v2        reprint, same settings as your old palm
+  FingerDriver   new, 100 % infill, prints upside down as it comes
+  ServoHolder    new, 40 % infill, flat side down
+
+NO LONGER USED: CableDrum, the cord, the rubber band. The old GripperMG90S slot in the forearm stays empty.
+
+ASSEMBLY
+  1  Put Finger_v2 into the palm slot, line up the pivot holes.
+  2  From below push Pin_FingerPivot_10mm through the lower lug into the finger, glue only the head to the lug.
+  3  Drop FingerDriver in from the top: hex end down, through the 7.5 mm hole, into the finger hex socket.
+  4  Fit the single-arm MG90S horn on the gripper MG90S shaft with its center screw. Head of the screw faces away from the servo.
+  5  Set the servo shaft-down so the horn arm drops into the FingerDriver slot.
+  6  Hook ServoHolder over the palm crossbar, servo ears on its pads, 2 MG90S ear screws (+ printed M2 washers).
+     If the servo sits too high or low, add printed washers under the ears.
+  7  Wire the servo to the PCA9685 channel used for the gripper.
+
+HOW IT WORKS
+  servo turns -> horn -> FingerDriver -> hex -> finger turns about its pivot
+  one way closes on the bottle, the other way opens. Finger travel in the program: open +14 deg, closed -4 deg.
+  Grip force is set by the angle you command: go 2-4 deg past touching the bottle, not more.
+
+CHECKED IN CAD
+  no collisions for finger angles -8..+18 deg, no collisions over 36 arm poses (park, ready, above, pick, side turn, place),
+  bottle gap: servo 10.2 mm, driver 8.7 mm.
