@@ -45,6 +45,7 @@ struct Handlers {
   bool (*estop)();
   bool (*motor_enabled)();
   bool (*servo_enabled)();
+  bool (*drive)(int32_t m1_pct, int32_t m2_pct);
 };
 
 class LinkCore {
@@ -197,6 +198,7 @@ class LinkCore {
     else if (!strcmp(kind, "VEL")) { need = 2; motion = true; }
     else if (!strcmp(kind, "FOLLOW")) { need = 1; motion = true; }
     else if (!strcmp(kind, "TURN")) { need = 2; motion = true; }
+    else if (!strcmp(kind, "DRIVE")) { need = 2; motion = true; }
     else if (!strcmp(kind, "ARM")) { need = 7; armcmd = true; }
     else if (!strcmp(kind, "SERVO") || !strcmp(kind, "MOTOR")) need = 1;
     else if (!strcmp(kind, "ZERO")) need = 0;
@@ -219,6 +221,7 @@ class LinkCore {
     else if (!strcmp(kind, "VEL")) ok = h_.vel && h_.vel(v[0], v[1]);
     else if (!strcmp(kind, "FOLLOW")) ok = h_.follow && h_.follow(v[0]);
     else if (!strcmp(kind, "TURN")) ok = h_.turn && h_.turn(v[0], v[1]);
+    else if (!strcmp(kind, "DRIVE")) ok = h_.drive && h_.drive(v[0], v[1]);
     else if (armcmd) ok = h_.arm && h_.arm(side, v, v[5]);
     else if (!strcmp(kind, "SERVO")) { if (h_.servo) h_.servo(v[0] != 0); }
     else if (!strcmp(kind, "MOTOR")) { if (h_.motor) h_.motor(v[0] != 0); }

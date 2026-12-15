@@ -65,6 +65,6 @@ One motor driver: M1A/M1B = left side (front and rear motors together), M2A/M2B 
 |---|---|
 | GPIO library for ultrasonic and RLS-08 | Pi online, then `sudo apt install python3-lgpio`, then `./venv/bin/pip install lgpio` or a venv with system packages |
 | HC-SR04 echo pins | 5 V echo needs a divider (1 k + 2 k) before the Pi pin |
-| ESP32 firmware | `DRIVE` handler (M1/M2 PWM) and `ARM` handler (PCA9685 channels) |
+| ESP32 firmware pins | `firmware/medibot_link/medibot_link.ino`: `M1A M1B M2A M2B` motor pins and the `CH` table of PCA9685 channels (left arm 0-4, right arm 8-12 for now) |
 | Mirage zone model | model file path in `MIRAGE_MODEL` and its output format; until then red floor colour is used |
 | Medicine model | class names in `MEDICINE_CLASSES` (now COCO bottle and cup) |
