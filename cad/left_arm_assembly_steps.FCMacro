@@ -1,0 +1,122 @@
+import FreeCAD as App, FreeCADGui as Gui, Mesh, os
+from PySide import QtCore, QtGui
+V = App.Vector
+SRC = "D:/robo_fest/cad/MEDIBOT_Floor_Reach_Joint_Map.FCStd"
+OUT = "D:/robo_fest/cad/MEDIBOT_Left_Arm_Assembly_Steps.FCStd"
+UP = V(0, 0, 70)
+STEPS = [
+ ("1. Arm base on the robot plate", "Put LeftArmBase on the base plate and fix it with the 4 metal screws from below (you already did this).",
+  [("LeftArmBase", UP), ("F_Left_J02_", V(0, 0, -25))]),
+ ("2. Base MG996R into the arm base", "Drop the base MG996R into the arm base, shaft up. Push 4 ear pins down through the ears and press a cap on each from below (drop of CA glue).",
+  [("Ref_LeftBaseMG996R", UP), ("F_Left_J01_pin", V(0, 0, 30)), ("F_Left_J01_cap", V(0, 0, -25))]),
+ ("3. Yaw shoulder on the base motor", "Glue the round horn under the yaw shoulder plate. Press it on the base motor spline, put the washer in the centre hole and tighten the short centre screw.",
+  [("F_Left_J03_horn", V(0, 0, 45)), ("LeftYawShoulder", UP), ("F_Left_J03_washer", V(0, 0, 40)), ("F_Left_J03_metal", V(0, 0, 55))]),
+ ("4. Shoulder MG996R into the yaw shoulder", "Slide the shoulder MG996R into the yaw shoulder, shaft facing out (+x). 4 ear pins through the ears, caps on the inside.",
+  [("Ref_LeftShoulderMG996R", V(0, 0, 60)), ("F_Left_J04_pin", V(30, 0, 0)), ("F_Left_J04_cap", V(-25, 0, 0))]),
+ ("5. Upper arm horn side", "Put the horn on the shoulder motor with the short centre screw. Push the UpperHorn plate onto the horn.",
+  [("F_Left_J05_washer", V(35, 0, 0)), ("F_Left_J05_metal", V(45, 0, 0)), ("LeftUpperHorn", V(60, 0, 0))]),
+ ("6. Upper arm idler side", "Put the MR85 bearing in the yaw shoulder, push pin B through, fit the UpperIdler plate and snap the clip on.",
+  [("F_Left_J06_bearing", V(-30, 0, 0)), ("LeftUpperIdler", V(-60, 0, 0)), ("F_Left_J06_pin", V(-45, 0, 0)), ("F_Left_J06_clip", V(-55, 0, 0))]),
+ ("7. Spacers and tie rods", "Put the 2 spacers between the plates. Push a tie rod through each spacer and press a cap on the end.",
+  [("LeftUpperSpacer", V(0, 0, 50)), ("F_Left_J07_pin", V(-80, 0, 0)), ("F_Left_J07_cap", V(30, 0, 0))]),
+ ("8. Elbow MG996R into the upper arm", "Slide the elbow MG996R in, shaft facing out (+x). Ear pins through, caps on (one hole near the motor is a glued pin, no cap).",
+  [("Ref_LeftElbowMG996R", V(0, 0, 60)), ("F_Left_J09_pin", V(30, 0, 0)), ("F_Left_J09_cap", V(-25, 0, 0))]),
+ ("9. Forearm on the elbow", "Horn on the elbow motor with the short centre screw, forearm on the horn. Other side: pin B through the bearing (glued). Join forearm A+B with the 2 thick pins and caps.",
+  [("F_Left_J08_", V(45, 0, 0)), ("LeftForearm", V(0, 0, 60)), ("F_Left_J10_", V(-45, 0, 0)), ("F_Left_J11_pin", V(40, 0, 0)), ("F_Left_J11_cap", V(-30, 0, 0))]),
+ ("10. Wrist MG90S into the forearm", "Put the wrist MG90S in the forearm. 2 short M2 pins through the ears, glued (no cap).",
+  [("Ref_LeftWristMG90S", V(0, 0, 50)), ("F_Left_J12_", V(0, 0, 25))]),
+ ("11. Palm on the wrist", "Horn on the wrist MG90S with its centre screw, palm on the horn. Other side: pin B + MR63 bearing + clip.",
+  [("F_Left_J13_", V(35, 0, 0)), ("LeftPalm_v2", V(0, -60, 0)), ("F_Left_J14_", V(-40, 0, 0))]),
+ ("12. Gripper motor", "Put the servo holder on the palm bar, drop the gripper MG90S in. 2 long M2 pins through the ears and caps on.",
+  [("LeftServoHolder", V(0, 0, 40)), ("LeftGripperServo", V(0, 0, 60)), ("F_Left_J15_pin", V(0, 0, 30)), ("F_Left_J15_cap", V(0, 0, -20))]),
+ ("13. Finger and camera", "Clip the horn into the finger driver, push the driver hex into the finger through the palm. Mount the camera. DONE.",
+  [("LeftHorn", V(0, 0, -40)), ("LeftFingerDriver", V(0, 0, -50)), ("LeftFinger_v2", V(0, -50, 0)), ("Ref_LeftCamera", V(-40, 0, 0))]),
+]
+def kind_color(n):
+    if "MG996R" in n or "MG90S" in n or "GripperServo" in n: return (0.15, 0.2, 0.45)
+    if "Camera" in n: return (0.2, 0.2, 0.2)
+    if "_metal" in n: return (0.75, 0.75, 0.8)
+    if "_bearing" in n: return (0.6, 0.6, 0.65)
+    if "_horn" in n or n == "LeftHorn": return (1.0, 1.0, 1.0)
+    if n.startswith("F_"): return (0.9, 0.15, 0.15)
+    return (0.95, 0.55, 0.1)
+def build():
+    for d in App.listDocuments().values():
+        if d.FileName.replace("\\", "/") == OUT: return d
+    if os.path.exists(OUT):
+        return App.openDocument(OUT)
+    src = App.openDocument(SRC); dst = App.newDocument("Left_Arm_Assembly_Steps")
+    for i, (title, txt, items) in enumerate(STEPS):
+        g = dst.addObject("App::DocumentObjectGroup", "Step%02d" % (i + 1)); g.Label = title
+        for pref, off in items:
+            for o in src.Objects:
+                ok = o.Name.startswith(pref) if (pref.startswith("F_") or pref == "LeftUpperSpacer") else o.Name == pref
+                if not ok: continue
+                if o.TypeId == "Mesh::Feature":
+                    n = dst.addObject("Mesh::Feature", o.Name); n.Mesh = o.Mesh.copy(); n.Placement = o.Placement
+                else:
+                    n = dst.addObject("Part::Feature", o.Name); n.Shape = o.Shape.copy()
+                n.Label = o.Label.replace("Ref_", "")
+                n.addProperty("App::PropertyVector", "Explode", "Steps"); n.Explode = off
+                n.addProperty("App::PropertyPlacement", "Home", "Steps"); n.Home = n.Placement
+                g.addObject(n)
+    App.closeDocument(src.Name)
+    dst.recompute(); dst.saveAs(OUT)
+    return dst
+doc = build(); Gui.setActiveDocument(doc.Name); Gui.ActiveDocument = Gui.getDocument(doc.Name)
+groups = [doc.getObject("Step%02d" % (i + 1)) for i in range(len(STEPS))]
+for g in groups:
+    for o in g.Group: o.ViewObject.ShapeColor = kind_color(o.Name)
+view = Gui.getDocument(doc.Name).ActiveView
+class Player(QtGui.QWidget):
+    def __init__(self):
+        super().__init__(Gui.getMainWindow(), QtCore.Qt.Tool)
+        self.setWindowTitle("LEFT ARM - step by step assembly"); self.resize(560, 210)
+        lay = QtGui.QVBoxLayout(self)
+        self.title = QtGui.QLabel(); f = self.title.font(); f.setPointSize(14); f.setBold(True); self.title.setFont(f)
+        self.text = QtGui.QLabel(); self.text.setWordWrap(True); f2 = self.text.font(); f2.setPointSize(11); self.text.setFont(f2)
+        self.parts = QtGui.QLabel(); self.parts.setWordWrap(True); self.parts.setStyleSheet("color:#555")
+        lay.addWidget(self.title); lay.addWidget(self.text); lay.addWidget(self.parts)
+        row = QtGui.QHBoxLayout(); lay.addLayout(row)
+        for name, fn in (("<< Prev", self.prev), ("Replay step", self.replay), ("Next >>", self.next), ("Play all", self.play_all), ("Show all", self.show_all)):
+            b = QtGui.QPushButton(name); b.clicked.connect(fn); row.addWidget(b)
+        self.i = 0; self.t = 0; self.auto = False
+        self.timer = QtCore.QTimer(); self.timer.timeout.connect(self.tick)
+        self.move(Gui.getMainWindow().x() + 40, Gui.getMainWindow().y() + 90)
+        self.go(0)
+    def go(self, i):
+        self.i = max(0, min(len(groups) - 1, i))
+        title, txt, _ = STEPS[self.i]
+        self.title.setText(title + "   (%d / %d)" % (self.i + 1, len(groups))); self.text.setText(txt)
+        self.parts.setText("New in this step: " + ", ".join(o.Label for o in groups[self.i].Group))
+        for k, g in enumerate(groups):
+            for o in g.Group:
+                o.ViewObject.Visibility = k <= self.i
+                o.ViewObject.ShapeColor = kind_color(o.Name) if k == self.i else (0.72, 0.72, 0.72)
+                o.ViewObject.Transparency = 0 if k == self.i else 35
+                o.Placement = o.Home
+        self.t = 0; self.timer.start(30)
+    def tick(self):
+        self.t += 1; s = min(1.0, self.t / 40.0); e = 1 - (1 - s) ** 3
+        for o in groups[self.i].Group:
+            p = App.Placement(o.Home); p.Base = o.Home.Base + o.Explode * (1 - e); o.Placement = p
+        if self.t == 1: view.viewIsometric(); view.fitAll()
+        Gui.updateGui()
+        if s >= 1.0:
+            self.timer.stop()
+            if self.auto and self.i < len(groups) - 1: QtCore.QTimer.singleShot(2500, lambda: self.auto and self.go(self.i + 1))
+            else: self.auto = False
+    def prev(self): self.auto = False; self.go(self.i - 1)
+    def next(self): self.auto = False; self.go(self.i + 1)
+    def replay(self): self.auto = False; self.go(self.i)
+    def play_all(self): self.auto = True; self.go(0)
+    def show_all(self):
+        self.auto = False; self.timer.stop()
+        for g in groups:
+            for o in g.Group:
+                o.ViewObject.Visibility = True; o.ViewObject.ShapeColor = kind_color(o.Name); o.ViewObject.Transparency = 0; o.Placement = o.Home
+        self.title.setText("Left arm - complete"); self.text.setText("All 13 steps done."); self.parts.setText("")
+        view.viewIsometric(); view.fitAll()
+Gui.SendMsgToActiveView("ViewFit")
+player = Player(); player.show()
+App.left_arm_player = player
