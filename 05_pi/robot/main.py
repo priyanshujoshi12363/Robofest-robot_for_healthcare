@@ -205,18 +205,21 @@ class Robot:
 
 def check():
     g = Gpio()
-    print(json.dumps({"gpio": g.ok, "gpio_error": getattr(g, "error", None)}))
-    print("ultrasonic", Ultrasonic(g).read())
-    print("line", LineSensor(g).read())
+    print("gpio", S.GPIO_CHIP, "ok" if g.ok else getattr(g, "error", "?"))
+    us = Ultrasonic(g)
+    for _ in range(5):
+        print("ultrasonic mm", us.read())
+    print("line", LineSensor(g, fake=True).read(), "(line sensor not wired yet)")
     ld = Lidar()
-    time.sleep(2)
-    print("lidar", ld.sectors(), getattr(ld, "error", ""))
+    time.sleep(3)
+    print("lidar nearest mm per side", {k: round(v) for k, v in ld.sectors().items()},
+          "points", 0 if ld.dev is None or ld.dev.scan is None else len(ld.dev.scan[0]), getattr(ld, "error", ""))
     ld.close()
     cs = CameraSwitch()
     for name in S.CAMERAS:
         cs.use(name)
         f = cs.read()
-        print("camera", name, S.CAMERAS[name], None if f is None else f.shape)
+        print("camera", name, S.CAMERAS[name], "no image" if f is None else "image %dx%d" % (f.shape[1], f.shape[0]))
 
 
 if __name__ == "__main__":

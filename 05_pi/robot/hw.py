@@ -1,35 +1,56 @@
 import math
+import os
 import random
+import struct
 import time
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
 
 from robot import settings as S
 
 
 class Gpio:
+    FLAG_INPUT, FLAG_OUTPUT, FLAG_PULL_DOWN = 1 << 2, 1 << 3, 1 << 9
+    REQ = (3 << 30) | (592 << 16) | (0xB4 << 8) | 0x07
+    GET = (3 << 30) | (16 << 16) | (0xB4 << 8) | 0x0E
+    SET = (3 << 30) | (16 << 16) | (0xB4 << 8) | 0x0F
+
     def __init__(self):
+        self.fd = {}
         try:
-            import lgpio
-            self.lg = lgpio
-            self.h = lgpio.gpiochip_open(S.GPIO_CHIP)
+            self.chip = os.open(S.GPIO_CHIP, os.O_RDWR | os.O_CLOEXEC)
         except Exception as e:
-            self.lg, self.h = None, None
-            self.error = str(e)
+            self.chip, self.error = None, str(e)
 
     @property
     def ok(self):
-        return self.h is not None
+        return self.chip is not None
+
+    def _req(self, pin, flags):
+        buf = bytearray(592)
+        struct.pack_into("<I", buf, 0, pin)
+        buf[256:262] = b"medbot"
+        struct.pack_into("<Q", buf, 288, flags)
+        struct.pack_into("<I", buf, 560, 1)
+        fcntl.ioctl(self.chip, self.REQ, buf, True)
+        self.fd[pin] = struct.unpack_from("<i", buf, 588)[0]
 
     def out(self, pin):
-        self.lg.gpio_claim_output(self.h, pin, 0)
+        self._req(pin, self.FLAG_OUTPUT)
 
-    def inp(self, pin):
-        self.lg.gpio_claim_input(self.h, pin)
+    def inp(self, pin, pull_down=True):
+        self._req(pin, self.FLAG_INPUT | (self.FLAG_PULL_DOWN if pull_down else 0))
 
     def write(self, pin, v):
-        self.lg.gpio_write(self.h, pin, v)
+        fcntl.ioctl(self.fd[pin], self.SET, struct.pack("<QQ", v & 1, 1))
 
     def read(self, pin):
-        return self.lg.gpio_read(self.h, pin)
+        b = bytearray(struct.pack("<QQ", 0, 1))
+        fcntl.ioctl(self.fd[pin], self.GET, b, True)
+        return struct.unpack_from("<Q", b, 0)[0] & 1
 
 
 class Ultrasonic:
@@ -47,11 +68,11 @@ class Ultrasonic:
         g.write(trig, 0)
         t0 = time.perf_counter()
         while g.read(echo) == 0:
-            if time.perf_counter() - t0 > 0.02:
+            if time.perf_counter() - t0 > 0.03:
                 return S.ULTRASONIC_MAX_MM
         a = time.perf_counter()
         while g.read(echo) == 1:
-            if time.perf_counter() - a > 0.02:
+            if time.perf_counter() - a > 0.03:
                 return S.ULTRASONIC_MAX_MM
         return min(S.ULTRASONIC_MAX_MM, (time.perf_counter() - a) * 343000 / 2)
 
@@ -61,7 +82,7 @@ class Ultrasonic:
         out = {}
         for k, p in S.ULTRASONIC.items():
             out[k] = round(self._one(p["trig"], p["echo"]))
-            time.sleep(0.01)
+            time.sleep(0.06)
         return out
 
 

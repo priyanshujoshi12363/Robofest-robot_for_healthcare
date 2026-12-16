@@ -1,5 +1,5 @@
 FILL_TOMORROW = [
-    "CAMERAS", "ULTRASONIC", "LINE_SENSOR_PINS", "GPIO_CHIP", "ESP32_PORT", "LIDAR_PORT",
+    "CAMERAS L/R", "ULTRASONIC which side", "LINE_SENSOR_PINS", "ESP32_PORT",
     "SERVO", "MOTOR", "MEDICINE_CLASSES", "MIRAGE_MODEL", "GRIP_BOX_HEIGHT_PX",
 ]
 
@@ -10,12 +10,12 @@ CAMERAS = {
 }
 CAM_SIZE = (640, 480)
 
-GPIO_CHIP = 0
+GPIO_CHIP = "/dev/gpiochip4"
 ULTRASONIC = {
-    "front": {"trig": 23, "echo": 24},
-    "back": {"trig": 25, "echo": 8},
-    "left": {"trig": 7, "echo": 1},
-    "right": {"trig": 12, "echo": 16},
+    "front": {"name": "US1", "trig": 17, "echo": 27},
+    "back": {"name": "US2", "trig": 22, "echo": 23},
+    "left": {"name": "US3", "trig": 24, "echo": 25},
+    "right": {"name": "US4", "trig": 12, "echo": 18},
 }
 ULTRASONIC_MAX_MM = 3000
 
