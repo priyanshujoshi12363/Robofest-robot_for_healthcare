@@ -41,6 +41,6 @@ void setup() {
 
 void loop() {
   moveTo(170);
-  moveTo(10);
+  moveTo(45);
   moveTo(90);
 }
