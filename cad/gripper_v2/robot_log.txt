@@ -1,0 +1,3 @@
+removed ['LeftVThumbPalm', 'LeftCableFinger', 'LeftCableDrum', 'RightVThumbPalm', 'RightCableFinger', 'RightCableDrum', 'LeftGripperMG90S', 'RightGripperMG90S']
+added ['LeftFingerDriver', 'LeftFinger_v2', 'LeftGripperServo', 'LeftHorn', 'LeftPalm_v2', 'LeftServoHolder', 'RightFingerDriver', 'RightFinger_v2', 'RightGripperServo', 'RightHorn', 'RightPalm_v2', 'RightServoHolder']
+DONE

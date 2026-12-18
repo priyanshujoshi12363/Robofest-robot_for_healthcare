@@ -1,0 +1,5 @@
+Finger_v2 valid True solids 1 vol 3.5 cm3 | Palm_v2 valid True solids 1 | Driver valid True solids 1 vol 1.18 cm3 | ServoHolder valid True solids 1 vol 1.67 cm3
+ServoHolder overlap with palm before cut-out: holder sits on the bar; overlap after cut 0.00 mm3
+gripper static check: all clear over finger angles -8..+18 deg
+arm motion check over 36 poses (park, ready, above, pick, side turn, place): all clear
+DONE

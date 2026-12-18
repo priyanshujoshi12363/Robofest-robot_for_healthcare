@@ -1,6 +1,6 @@
 #include <iostream>
 #include <string>
-#include "link_core.h"
+#include "../medibot_link/link_core.h"
 
 using namespace medibot;
 
@@ -26,7 +26,7 @@ bool hMotorEnabled() { return motor_on; }
 bool hServoEnabled() { return servo_on; }
 
 int main() {
-  Handlers h = {hStop, hVel, hFollow, hTurn, hArm, hServo, hMotor, hZero, hWatchdog, hEstop, hMotorEnabled, hServoEnabled};
+  Handlers h = {hStop, hVel, hFollow, hTurn, hArm, hServo, hMotor, hZero, hWatchdog, hEstop, hMotorEnabled, hServoEnabled, nullptr};
   LinkCore core(out, h, 300);
   uint32_t now = 0;
   std::string line;

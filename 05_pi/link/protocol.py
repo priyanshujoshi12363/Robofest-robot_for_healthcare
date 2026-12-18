@@ -23,7 +23,7 @@ FLAG_NAMES = ["estop", "motor_en", "servo_en", "line_seen", "junction", "arm_l_b
 
 COMMANDS = {
     "STOP": 0, "VEL": 2, "FOLLOW": 1, "TURN": 2, "ARM": 7,
-    "SERVO": 1, "MOTOR": 1, "ZERO": 0, "PING": 1, "HB": 0,
+    "SERVO": 1, "MOTOR": 1, "ZERO": 0, "PING": 1, "HB": 0, "DRIVE": 2,
 }
 TEL_FIELDS = 18
 

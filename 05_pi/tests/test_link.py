@@ -145,7 +145,7 @@ def build_firmware_host():
     if not gpp:
         return None
     exe = os.path.join(tempfile.mkdtemp(), "host_test")
-    subprocess.run([gpp, "-std=c++11", "-Wall", "-Werror", "-O1", "-o", exe, os.path.join(FW, "host_test.cpp")], check=True)
+    subprocess.run([gpp, "-std=c++11", "-Wall", "-Werror", "-O1", "-o", exe, os.path.join(FW, "..", "host_test", "host_test.cpp")], check=True)
     return exe
 
 

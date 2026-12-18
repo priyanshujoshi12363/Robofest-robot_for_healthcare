@@ -128,9 +128,9 @@ class FakeEsp:
             nums = [int(x) for x in f if x not in ("L", "R")]
         except ValueError:
             return self._ack(seq, ACK_BAD_ARGS)
-        if self.estop and kind in ("VEL", "FOLLOW", "TURN", "ARM"):
+        if self.estop and kind in ("VEL", "FOLLOW", "TURN", "ARM", "DRIVE"):
             return self._ack(seq, ACK_ESTOP)
-        if kind in ("VEL", "FOLLOW", "TURN") and not self.motor_en:
+        if kind in ("VEL", "FOLLOW", "TURN", "DRIVE") and not self.motor_en:
             return self._ack(seq, ACK_DISABLED)
         if kind == "ARM" and (not self.servo_en or f[0] not in ("L", "R")):
             return self._ack(seq, ACK_DISABLED if f[0] in ("L", "R") else ACK_BAD_ARGS)
@@ -142,6 +142,8 @@ class FakeEsp:
             self.v, self.w, self.follow = nums[0], nums[1] / 1000.0, 0
         elif kind == "FOLLOW":
             self.follow, self.v, self.w = nums[0], float(nums[0]), 0.0
+        elif kind == "DRIVE":
+            self.v, self.w, self.follow = (nums[0] + nums[1]) * 2.0, (nums[1] - nums[0]) / 50.0, 0
         elif kind == "TURN":
             self.turn_until = now + abs(nums[0]) / 900.0
             self.heading = (self.heading + nums[0] / 10.0) % 360
