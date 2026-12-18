@@ -120,6 +120,7 @@ class Robot:
         lim = S.SERVO[side]
         p = self.esp.pose[side]
         step = S.SERVO_STEP_DEG
+        turn = step if side == "L" else -step
         sgn_down_sh = 1 if lim["shoulder"]["down"] > lim["shoulder"]["home"] else -1
         sgn_down_el = 1 if lim["elbow"]["down"] > lim["elbow"]["home"] else -1
         w = S.CAM_SIZE[0]
@@ -132,7 +133,7 @@ class Robot:
             d = dets[0]
             err = d["cx"] - w / 2.0
             if abs(err) > S.ARM_CENTER_TOL_PX:
-                self.esp.servo(side, ms=150, base=p["base"] + (step if err > 0 else -step))
+                self.esp.servo(side, ms=150, base=p["base"] + (turn if err > 0 else -turn))
                 continue
             if d["h"] >= S.GRIP_BOX_HEIGHT_PX:
                 return "ok"
@@ -146,7 +147,7 @@ class Robot:
                 self.esp.servo(side, ms=150, elbow=p["elbow"] + sgn_down_el * step)
             v = d["cy"] - S.CAM_SIZE[1] / 2.0
             if abs(v) > S.ARM_CENTER_TOL_PX:
-                self.esp.servo(side, ms=150, wrist=p["wrist"] + (step if v > 0 else -step))
+                self.esp.servo(side, ms=150, wrist=p["wrist"] + (turn if v > 0 else -turn))
         return "too_far"
 
     def carry_step(self):

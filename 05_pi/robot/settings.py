@@ -26,22 +26,22 @@ ESP32_PORT = None
 LIDAR_PORT = None
 LIDAR_X_MM = -80.0
 
-SERVO = {
-    "L": {
-        "base": {"home": 90, "forward": 0, "behind": 180, "min": 0, "max": 180},
-        "shoulder": {"home": 60, "min": 45, "max": 150, "down": 150},
-        "elbow": {"home": 60, "min": 0, "max": 60, "down": 0},
-        "wrist": {"home": 0, "min": 0, "max": 90},
-        "grip": {"open": 0, "closed": 90, "min": 0, "max": 90},
-    },
-    "R": {
-        "base": {"home": 90, "forward": 180, "behind": 0, "min": 0, "max": 180},
-        "shoulder": {"home": 60, "min": 45, "max": 150, "down": 150},
-        "elbow": {"home": 60, "min": 0, "max": 60, "down": 0},
-        "wrist": {"home": 0, "min": 0, "max": 90},
-        "grip": {"open": 0, "closed": 90, "min": 0, "max": 90},
-    },
+LEFT_SERVO = {
+    "base": {"home": 90, "forward": 0, "behind": 180, "min": 0, "max": 180},
+    "shoulder": {"home": 60, "min": 45, "max": 150, "down": 150},
+    "elbow": {"home": 60, "min": 0, "max": 60, "down": 0},
+    "wrist": {"home": 0, "min": 0, "max": 90},
+    "grip": {"open": 0, "closed": 90, "min": 0, "max": 90},
 }
+
+
+def mirror(joint):
+    m = {k: 180 - v for k, v in joint.items()}
+    m["min"], m["max"] = m["max"], m["min"]
+    return m
+
+
+SERVO = {"L": LEFT_SERVO, "R": {name: mirror(joint) for name, joint in LEFT_SERVO.items()}}
 SERVO_MOVE_MS = 600
 SERVO_STEP_DEG = 2
 

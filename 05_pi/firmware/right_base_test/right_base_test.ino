@@ -7,18 +7,20 @@ const int STEP_MS = 30, PAUSE_MS = 3000;
 Adafruit_PWMServoDriver pca(0x40);
 int angle = 90;
 
+int mirror(int leftAngle) { return 180 - leftAngle; }
+
 void writeAngle(int a) {
-  pca.writeMicroseconds(BASE_CH, map(a, 0, 180, 500, 2500));
+  pca.writeMicroseconds(BASE_CH, map(mirror(a), 0, 180, 500, 2500));
 }
 
 void moveTo(int target) {
-  Serial.printf("Right base -> %d\n", target);
+  Serial.printf("Left %d = Right %d\n", target, mirror(target));
   while (angle != target) {
     angle += target > angle ? 1 : -1;
     writeAngle(angle);
     delay(STEP_MS);
   }
-  Serial.printf("Holding at %d\n", angle);
+  Serial.printf("Holding right at %d\n", mirror(angle));
   delay(PAUSE_MS);
 }
 
@@ -32,7 +34,7 @@ void setup() {
   pca.setPWMFreq(50);
   delay(10);
   writeAngle(angle);
-  Serial.println("Holding at 90");
+  Serial.println("Holding right at 90");
   delay(5000);
 }
 
