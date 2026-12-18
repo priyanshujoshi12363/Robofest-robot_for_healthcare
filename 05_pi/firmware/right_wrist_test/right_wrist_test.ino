@@ -2,7 +2,7 @@
 #include <Adafruit_PWMServoDriver.h>
 
 const int SDA_PIN = 22, SCL_PIN = 1, WRIST_CH = 8;
-const int MIN_ANGLE = 30, CENTER = 90, MAX_ANGLE = 120;
+const int MIN_ANGLE = 50, CENTER = 90, MAX_ANGLE = 150;
 const int STEP_MS = 15, PAUSE_MS = 1500;
 
 Adafruit_PWMServoDriver pca(0x40);
