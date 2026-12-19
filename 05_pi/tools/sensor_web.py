@@ -62,6 +62,7 @@ def cam_loop(name, dev):
             ok, f = cap.read()
             if not ok:
                 break
+            f = S.fix_frame(name, f)
             frames[name] = cv2.imencode(".jpg", f, [cv2.IMWRITE_JPEG_QUALITY, 70])[1].tobytes()
             n += 1
             if time.time() - t > 2:

@@ -9,6 +9,15 @@ CAMERAS = {
     "R": "/dev/video4",
 }
 CAM_SIZE = (640, 480)
+CAM_FLIP = {"main": -1, "L": None, "R": None}
+
+
+def fix_frame(name, f):
+    code = CAM_FLIP.get(name)
+    if f is None or code is None:
+        return f
+    import cv2
+    return cv2.flip(f, code)
 
 GPIO_CHIP = "/dev/gpiochip4"
 ULTRASONIC = {

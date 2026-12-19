@@ -132,7 +132,7 @@ class CameraSwitch:
         if self.fake or self.cap is None:
             return None
         ok, f = self.cap.read()
-        return f if ok else None
+        return S.fix_frame(self.name, f) if ok else None
 
 
 class Lidar:
